@@ -1,354 +1,387 @@
 
-/* =========================================
-   BLACK AURUM — INTERACTION ENGINE
-   ========================================= */
-
 (() => {
   "use strict";
 
-  const BA = {
-    version: "2.0",
-    storage: "blackAurum_v2"
+  const KEY = "blackAurumDemo_v1";
+  const STARTING_BALANCE = 100000;
+
+  const assets = {
+    AAPL: {name:"Apple",price:230},
+    MSFT: {name:"Microsoft",price:500},
+    NVDA: {name:"NVIDIA",price:180},
+    TSLA: {name:"Tesla",price:330},
+    AMZN: {name:"Amazon",price:220},
+    GOOGL: {name:"Alphabet",price:190},
+    BTC: {name:"Bitcoin",price:90000},
+    ETH: {name:"Ethereum",price:3000}
   };
 
-  const $ = (selector, root = document) =>
-    root.querySelector(selector);
-
-  const $$ = (selector, root = document) =>
-    [...root.querySelectorAll(selector)];
-
-  function notify(message) {
-    let toast = $("#ba-notification");
-
-    if (!toast) {
-      toast = document.createElement("div");
-      toast.id = "ba-notification";
-      toast.setAttribute("role", "status");
-
-      Object.assign(toast.style, {
-        position: "fixed",
-        bottom: "22px",
-        right: "22px",
-        zIndex: "99999",
-        padding: "14px 20px",
-        background: "#171b20",
-        color: "#f0d9a3",
-        border: "1px solid #80673c",
-        borderRadius: "8px",
-        opacity: "0",
-        transition: ".25s"
-      });
-
-      document.body.appendChild(toast);
-    }
-
-    toast.textContent = message;
-    toast.style.opacity = "1";
-
-    clearTimeout(toast.timer);
-
-    toast.timer = setTimeout(() => {
-      toast.style.opacity = "0";
-    }, 2600);
-  }
-
-  function loadData() {
+  function load() {
     try {
-      return JSON.parse(
-        localStorage.getItem(BA.storage) || "{}"
-      );
-    } catch {
-      return {};
-    }
-  }
-
-  function saveData(data) {
-    try {
-      localStorage.setItem(
-        BA.storage,
-        JSON.stringify(data)
-      );
-      return true;
-    } catch {
-      notify("Não foi possível guardar os dados.");
-      return false;
-    }
-  }
-
-  // SEARCH
-
-  function initializeSearch() {
-    const inputs = $$(
-      'input[type="search"], .search, .search-box'
-    );
-
-    inputs.forEach(input => {
-      input.addEventListener("input", () => {
-        const query = normalize(input.value);
-
-        const scope =
-          input.closest("section") ||
-          input.parentElement.parentElement ||
-          document;
-
-        const cards = $$(
-          ".company, .card, .company-card",
-          scope
-        );
-
-        cards.forEach(card => {
-          card.hidden =
-            !normalize(card.textContent).includes(query);
-        });
-      });
-    });
-  }
-
-  function normalize(value) {
-    return String(value || "")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .trim();
-  }
-
-  // WATCHLIST
-
-  function getWatchlist() {
-    return loadData().watchlist || [];
-  }
-
-  function renderWatchlist() {
-    const container = $("#watchlist");
-
-    if (!container) return;
-
-    container.replaceChildren();
-
-    getWatchlist().forEach(symbol => {
-      const row = document.createElement("div");
-      row.className = "ba-watch-row";
-
-      const name = document.createElement("strong");
-      name.textContent = symbol;
-
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = "Remover";
-
-      button.addEventListener("click", () => {
-        const data = loadData();
-
-        data.watchlist = getWatchlist().filter(
-          item => item !== symbol
-        );
-
-        saveData(data);
-        renderWatchlist();
-        notify("Ativo removido.");
-      });
-
-      row.append(name, button);
-      container.appendChild(row);
-    });
-  }
-
-  function addToWatchlist(symbol) {
-    symbol = String(symbol || "")
-      .trim()
-      .toUpperCase();
-
-    if (!/^[A-Z0-9.^-]{1,20}$/.test(symbol)) {
-      notify("Símbolo inválido.");
-      return;
-    }
-
-    const data = loadData();
-    data.watchlist = data.watchlist || [];
-
-    if (data.watchlist.includes(symbol)) {
-      notify("Ativo já adicionado.");
-      return;
-    }
-
-    if (data.watchlist.length >= 30) {
-      notify("Limite de 30 ativos atingido.");
-      return;
-    }
-
-    data.watchlist.push(symbol);
-
-    if (saveData(data)) {
-      renderWatchlist();
-      notify("Ativo adicionado.");
-    }
-  }
-
-  // PORTFOLIO SIMULATOR
-
-  function simulatePortfolio(capital, percentage) {
-    capital = Number(capital);
-    percentage = Number(percentage);
-
-    if (
-      !Number.isFinite(capital) ||
-      !Number.isFinite(percentage) ||
-      capital < 0 ||
-      Math.abs(percentage) > 10000
-    ) {
-      notify("Valores inválidos.");
-      return null;
-    }
+      const data = JSON.parse(localStorage.getItem(KEY));
+      if (data && Number.isFinite(data.balance) &&
+          data.holdings && Array.isArray(data.history)) {
+        return data;
+      }
+    } catch(e) {}
 
     return {
-      initial: capital,
-      change: capital * percentage / 100,
-      final: capital * (1 + percentage / 100)
+      balance:STARTING_BALANCE,
+      holdings:{},
+      history:[]
     };
   }
 
-  function initializeSimulator() {
-    const button = $("#simulatePortfolio");
-    if (!button) return;
+  let state = load();
 
-    button.addEventListener("click", () => {
-      const result = simulatePortfolio(
-        $("#portfolioCapital")?.value,
-        $("#portfolioChange")?.value
-      );
+  function save() {
+    try {
+      localStorage.setItem(KEY,JSON.stringify(state));
+    } catch(e) {
+      alert("Não foi possível guardar a simulação.");
+    }
+  }
 
-      if (!result) return;
+  const money = n => Number(n).toLocaleString("pt-PT",{
+    style:"currency",
+    currency:"EUR"
+  });
 
-      const output = $("#portfolioResult");
-      if (!output) return;
+  function createInterface() {
+    if (document.getElementById("ba-demo-trading")) return;
 
-      output.textContent =
-        "Capital inicial: " +
-        result.initial.toFixed(2) +
-        " € | Variação: " +
-        result.change.toFixed(2) +
-        " € | Total: " +
-        result.final.toFixed(2) + " €";
+    const root = document.createElement("section");
+    root.id = "ba-demo-trading";
+    root.innerHTML = `
+      <h2>BLACK AURUM | Trading Lab</h2>
+      <p>Ambiente educativo de negociação simulada.</p>
+
+      <div class="ba-trade-section">
+
+        <div class="ba-trade-card">
+          <h3>Carteira de demonstração</h3>
+          <div class="ba-balance" id="ba-balance"></div>
+          <p>Dinheiro virtual disponível</p>
+          <div id="ba-equity"></div>
+          <button id="ba-reset"
+            style="margin-top:15px;padding:10px;background:#282d35;color:white;border:0;border-radius:6px">
+            Reiniciar simulação
+          </button>
+        </div>
+
+        <div class="ba-trade-card">
+          <h3>Operações simuladas</h3>
+
+          <label for="ba-symbol">Ativo</label>
+          <select id="ba-symbol"></select>
+
+          <label for="ba-quantity">Quantidade</label>
+          <input id="ba-quantity" type="number"
+            min="0.001" step="0.001" value="1">
+
+          <div id="ba-price" style="margin-top:12px"></div>
+
+          <div class="ba-trade-actions">
+            <button class="ba-buy" id="ba-buy">COMPRAR</button>
+            <button class="ba-sell" id="ba-sell">VENDER</button>
+          </div>
+          <p class="ba-disclaimer">
+            Operações exclusivamente virtuais. Não são enviadas
+            ordens para qualquer mercado.
+          </p>
+        </div>
+
+        <div class="ba-trade-card">
+          <h3>Os meus ativos</h3>
+          <div id="ba-holdings"></div>
+        </div>
+
+        <div class="ba-trade-card">
+          <h3>Histórico de operações</h3>
+          <div id="ba-history"></div>
+        </div>
+
+      </div>
+
+      <div class="ba-chart-card">
+        <h3>Distribuição da carteira</h3>
+        <canvas id="ba-pie"></canvas>
+        <div id="ba-allocation"></div>
+      </div>
+
+      <div class="ba-chart-card">
+        <h3>Evolução da carteira</h3>
+        <canvas id="ba-line"></canvas>
+      </div>
+    `;
+
+    const target =
+      document.querySelector("#trade") ||
+      document.querySelector("#trading") ||
+      document.querySelector("main") ||
+      document.body;
+
+    target.appendChild(root);
+
+    const select = document.getElementById("ba-symbol");
+
+    Object.entries(assets).forEach(([symbol,asset]) => {
+      const option = document.createElement("option");
+      option.value = symbol;
+      option.textContent = asset.name + " (" + symbol + ")";
+      select.appendChild(option);
     });
   }
 
-  // NAVIGATION
+  function holdingsValue() {
+    return Object.entries(state.holdings).reduce(
+      (sum,[symbol,quantity]) =>
+        sum + quantity * assets[symbol].price,0
+    );
+  }
 
-  function initializeNavigation() {
-    $$(".nav a, .sidebar a").forEach(link => {
-      link.addEventListener("click", () => {
-        $$(".nav a, .sidebar a").forEach(item => {
-          item.classList.remove("active");
-        });
+  function buy(symbol,quantity) {
+    const price = assets[symbol].price;
+    const cost = price * quantity;
 
-        link.classList.add("active");
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      alert("Quantidade inválida.");
+      return;
+    }
+
+    if (cost > state.balance) {
+      alert("Saldo virtual insuficiente.");
+      return;
+    }
+
+    state.balance -= cost;
+    state.holdings[symbol] =
+      (state.holdings[symbol] || 0) + quantity;
+
+    record("COMPRA",symbol,quantity,cost);
+  }
+
+  function sell(symbol,quantity) {
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      alert("Quantidade inválida.");
+      return;
+    }
+
+    const owned = state.holdings[symbol] || 0;
+
+    if (quantity > owned) {
+      alert("Não tens unidades suficientes para vender.");
+      return;
+    }
+
+    const revenue = assets[symbol].price * quantity;
+
+    state.balance += revenue;
+    state.holdings[symbol] = owned - quantity;
+
+    if (state.holdings[symbol] === 0) {
+      delete state.holdings[symbol];
+    }
+
+    record("VENDA",symbol,quantity,revenue);
+  }
+
+  function record(type,symbol,quantity,total) {
+    state.history.unshift({
+      type,
+      symbol,
+      quantity,
+      total,
+      date:new Date().toLocaleString("pt-PT")
+    });
+
+    state.history = state.history.slice(0,50);
+
+    save();
+    render();
+  }
+
+  function render() {
+    const balance = document.getElementById("ba-balance");
+    if (!balance) return;
+
+    balance.textContent = money(state.balance);
+
+    const value = holdingsValue();
+
+    document.getElementById("ba-equity").textContent =
+      "Valor dos ativos: " + money(value) +
+      " | Património total: " + money(state.balance + value);
+
+    const holdings = document.getElementById("ba-holdings");
+    holdings.replaceChildren();
+
+    Object.entries(state.holdings).forEach(([symbol,quantity]) => {
+      const row = document.createElement("p");
+      row.textContent =
+        assets[symbol].name + ": " +
+        quantity.toFixed(3) + " unidades — " +
+        money(quantity * assets[symbol].price);
+
+      holdings.appendChild(row);
+    });
+
+    if (!holdings.children.length) {
+      holdings.textContent = "Ainda não tens ativos.";
+    }
+
+    const history = document.getElementById("ba-history");
+    history.replaceChildren();
+
+    state.history.slice(0,10).forEach(item => {
+      const row = document.createElement("p");
+      row.textContent =
+        item.date + " | " + item.type + " " +
+        item.symbol + " | " + item.quantity +
+        " | " + money(item.total);
+
+      history.appendChild(row);
+    });
+
+    if (!history.children.length) {
+      history.textContent = "Ainda não existem operações.";
+    }
+
+    drawCharts();
+  }
+
+  function drawCharts() {
+    if (!window.Chart) {
+      document.getElementById("ba-allocation").textContent =
+        "Para visualizar os gráficos, é necessário carregar Chart.js.";
+      return;
+    }
+
+    const pie = document.getElementById("ba-pie");
+    const line = document.getElementById("ba-line");
+
+    if (window.baPieChart) window.baPieChart.destroy();
+    if (window.baLineChart) window.baLineChart.destroy();
+
+    const labels = Object.keys(state.holdings);
+    const values = labels.map(
+      symbol => state.holdings[symbol] * assets[symbol].price
+    );
+
+    const colors = [
+      "#d6b36c","#20c783","#3985dc",
+      "#ef626b","#9a78dc","#43b9c6"
+    ];
+
+    if (labels.length) {
+      window.baPieChart = new Chart(pie,{
+        type:"doughnut",
+        data:{
+          labels,
+          datasets:[{
+            data:values,
+            backgroundColor:colors,
+            borderColor:"#08090b",
+            borderWidth:3
+          }]
+        },
+        options:{
+          responsive:true,
+          plugins:{
+            legend:{labels:{color:"#eee"}}
+          }
+        }
       });
-    });
-  }
 
-  // MOBILE MENU
+      const total = values.reduce((a,b)=>a+b,0);
 
-  function initializeMobileMenu() {
-    const toggle = $("#menuToggle");
-    const sidebar = $(".sidebar");
+      document.getElementById("ba-allocation").textContent =
+        labels.map((label,i) =>
+          label + ": " +
+          (values[i]/total*100).toFixed(1) + "%"
+        ).join(" | ");
+    } else {
+      document.getElementById("ba-allocation").textContent =
+        "Compra ativos virtuais para ver a distribuição.";
+    }
 
-    if (!toggle || !sidebar) return;
-
-    toggle.addEventListener("click", () => {
-      sidebar.classList.toggle("mobile-open");
-
-      toggle.setAttribute(
-        "aria-expanded",
-        sidebar.classList.contains("mobile-open")
-      );
-    });
-  }
-
-  // THEME-SAFE BUTTON FEEDBACK
-
-  function initializeButtons() {
-    $$("[data-notice]").forEach(button => {
-      button.addEventListener("click", () => {
-        notify(button.dataset.notice);
-      });
-    });
-  }
-
-  // KEYBOARD SUPPORT
-
-  function initializeKeyboard() {
-    document.addEventListener("keydown", event => {
-      if (
-        (event.ctrlKey || event.metaKey) &&
-        event.key.toLowerCase() === "k"
-      ) {
-        const search = $(
-          'input[type="search"], .search'
-        );
-
-        if (search) {
-          event.preventDefault();
-          search.focus();
+    window.baLineChart = new Chart(line,{
+      type:"line",
+      data:{
+        labels:["Início","Atual"],
+        datasets:[{
+          label:"Património virtual",
+          data:[
+            STARTING_BALANCE,
+            state.balance + holdingsValue()
+          ],
+          borderColor:"#d6b36c",
+          backgroundColor:"transparent",
+          tension:0,
+          fill:false,
+          pointRadius:4
+        }]
+      },
+      options:{
+        responsive:true,
+        plugins:{
+          legend:{labels:{color:"#eee"}}
+        },
+        scales:{
+          x:{ticks:{color:"#aaa"},grid:{color:"#252930"}},
+          y:{ticks:{color:"#aaa"},grid:{color:"#252930"}}
         }
       }
-
-      if (event.key === "Escape") {
-        $(".sidebar.mobile-open")?.classList.remove(
-          "mobile-open"
-        );
-      }
     });
   }
 
-  // MARKET DATA STATUS
-
-  function initializeMarketStatus() {
-    const status = $("#marketStatus");
-
-    if (!status) return;
-
-    status.textContent =
-      "Dados de mercado dependem de uma fonte externa.";
-
-    status.setAttribute("title",
-      "Não existem cotações reais sem integração com uma API."
-    );
-  }
-
-  // INITIALIZATION
-
   function initialize() {
-    initializeSearch();
-    initializeNavigation();
-    initializeMobileMenu();
-    initializeSimulator();
-    initializeButtons();
-    initializeKeyboard();
-    initializeMarketStatus();
-    renderWatchlist();
+    createInterface();
 
-    console.info(
-      "BLACK AURUM v" + BA.version + " initialized."
+    document.getElementById("ba-buy").onclick = () => {
+      buy(
+        document.getElementById("ba-symbol").value,
+        Number(document.getElementById("ba-quantity").value)
+      );
+    };
+
+    document.getElementById("ba-sell").onclick = () => {
+      sell(
+        document.getElementById("ba-symbol").value,
+        Number(document.getElementById("ba-quantity").value)
+      );
+    };
+
+    document.getElementById("ba-reset").onclick = () => {
+      if (!confirm("Reiniciar toda a carteira virtual?")) return;
+
+      state = {
+        balance:STARTING_BALANCE,
+        holdings:{},
+        history:[]
+      };
+
+      save();
+      render();
+    };
+
+    document.getElementById("ba-symbol").onchange = event => {
+      document.getElementById("ba-price").textContent =
+        "Preço ilustrativo: " +
+        money(assets[event.target.value].price);
+    };
+
+    document.getElementById("ba-symbol").dispatchEvent(
+      new Event("change")
     );
+
+    render();
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      initialize
-    );
+    document.addEventListener("DOMContentLoaded",initialize);
   } else {
     initialize();
   }
-
-  // Public interface
-
-  window.BlackAurum = {
-    notify,
-    addToWatchlist,
-    renderWatchlist,
-    simulatePortfolio,
-    version: BA.version
-  };
 
 })();
