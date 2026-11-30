@@ -2,242 +2,639 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#08090c">
-  <meta name="description" content="BLACK AURUM — plataforma de educação financeira, mercados globais e análise económica.">
-  <title>BLACK AURUM | Global Financial Intelligence</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070809">
+<meta name="description" content="BLACK AURUM — Global Financial Intelligence">
+<title>BLACK AURUM | Financial Intelligence</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<style>
+:root {
+ --bg:#070809;--panel:#101216;--panel2:#15181e;
+ --line:#262a31;--gold:#c9a45c;--gold2:#e8cc8d;
+ --text:#f1f0eb;--muted:#9299a4;--green:#63c99a;
+ --red:#e47777;--side:245px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.sidebar{
+ position:fixed;inset:0 auto 0 0;width:var(--side);
+ background:#0b0d10;border-right:1px solid var(--line);
+ padding:25px 16px;z-index:20;display:flex;flex-direction:column;
+ overflow-y:auto;transition:.25s
+}
+.brand{display:flex;align-items:center;gap:12px;padding:0 9px 30px}
+.logo{font-size:35px;color:var(--gold2);transform:rotate(45deg)}
+.brand strong{font:800 15px Manrope;letter-spacing:2px}
+.brand strong b{color:var(--gold2)}
+.brand small{display:block;color:var(--muted);font-size:8px;letter-spacing:1.3px;margin-top:4px}
+.side-label{font-size:9px;color:#777f8a;letter-spacing:1.7px;padding:16px 10px 8px;font-weight:700}
+.nav{display:grid;gap:3px}
+.nav a{padding:11px 12px;border-radius:5px;color:#aab0ba;font-size:12px;transition:.2s}
+.nav a span{display:inline-block;width:25px;color:var(--gold);font-size:15px}
+.nav a:hover,.nav a.active{background:#c9a45c18;color:var(--gold2)}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:16px 8px 0;color:#7f8792;font-size:9px}
+.online{color:var(--green)}
+.online:before{content:"";display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:8px}
+main{margin-left:var(--side);padding:0 35px;max-width:1800px}
+.topbar{height:65px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.breadcrumb{font-size:9px;letter-spacing:1.3px;color:var(--muted)}
+.topright{display:flex;align-items:center;gap:18px;font-size:10px;color:var(--gold2)}
+.menu{display:none;background:none;border:1px solid var(--line);color:var(--gold2);padding:8px}
+h1,h2,h3,p{margin-top:0}
+h1{font:800 clamp(28px,4vw,43px) Manrope;letter-spacing:-1.6px;margin:12px 0}
+h1 span{color:var(--gold2)}
+h2{font:750 23px Manrope;margin:7px 0}
+h3{font:700 15px Manrope}
+.eyebrow{font-size:9px;letter-spacing:2px;color:var(--gold);font-weight:700}
+.muted{color:var(--muted);font-size:12px}
+.welcome{padding:42px 0 25px;display:flex;justify-content:space-between;align-items:end;gap:20px}
+.datebox{padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:6px;min-width:170px}
+.datebox small{display:block;font-size:8px;color:var(--muted);letter-spacing:1px}
+.datebox strong{display:block;margin:7px 0;font:700 13px Manrope}
+.ticker{margin:12px 0 23px;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:#0d1014;min-height:48px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:45px}
+.metric{padding:17px;background:linear-gradient(140deg,#17191e,#0e1014);border:1px solid var(--line);border-radius:7px;min-height:105px}
+.metric small{font-size:8px;letter-spacing:1.2px;color:var(--muted)}
+.metric strong{display:block;margin:12px 0 5px;color:var(--gold2);font:800 19px Manrope}
+.metric span{font-size:10px;color:var(--muted)}
+.section{margin-bottom:47px}
+.heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:16px}
+.note{font-size:8px;letter-spacing:1.2px;color:var(--muted)}
+.frame{background:#0d1014;border:1px solid var(--line);border-radius:7px;overflow:hidden;min-width:0}
+.frame iframe{display:block}
+.frame-pad{padding:5px}
+.market-frame{min-height:400px}
+.chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;background:#111419;border:1px solid var(--line);border-bottom:0}
+.chart-toolbar strong{font-size:12px}
+.chart-toolbar small{color:var(--muted);font-size:9px}
+.chart-toolbar select,.search,.demo-input{
+ background:#101318;color:var(--text);border:1px solid var(--line);
+ border-radius:5px;padding:9px
+}
+.chart-frame{border-radius:0 0 7px 7px;min-height:520px}
+.company-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.company{
+ padding:12px;background:var(--panel);border:1px solid var(--line);
+ border-radius:6px;display:flex;flex-direction:column;gap:5px;transition:.2s
+}
+.company:hover{border-color:var(--gold);transform:translateY(-2px)}
+.company b{font:800 12px Manrope;color:var(--gold2)}
+.company span{font-size:10px}
+.company small{font-size:8px;color:var(--muted)}
+.analytics-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:13px}
+.card{background:#080a0d;border:1px solid var(--line);border-radius:8px;padding:20px;min-width:0}
+.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}
+.cardhead h3{margin:5px 0 0}
+.controls{display:flex;gap:4px;flex-wrap:wrap}
+.controls button{border:1px solid var(--line);background:#12151a;color:#aeb3bd;padding:7px 10px;border-radius:4px;font-size:9px}
+.controls button.active,.controls button:hover{background:var(--gold);color:#08090c;border-color:var(--gold)}
+.canvas-main{height:300px;position:relative}
+.canvas-pie{height:260px;max-width:310px;margin:auto}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px;font-size:10px;color:var(--muted)}
+.legend i{display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:2px}
+.disclaimer{font-size:9px;color:#777f89;line-height:1.6;margin:13px 0 0}
+.heatmap{min-height:510px}
+.info{padding:23px;background:#15140f;border:1px solid #55472d;border-radius:7px;display:flex;align-items:center;gap:17px}
+.info p{font-size:11px;color:var(--muted);line-height:1.7;margin:0}
+.info h3{margin-bottom:8px}
+.tag{color:var(--gold2);border:1px solid #665331;padding:7px;border-radius:4px;font-size:8px;white-space:nowrap}
+.learning{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lesson{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:145px}
+.lesson b{color:var(--gold)}
+.lesson h3{margin:17px 0 8px}
+.lesson p{color:var(--muted);font-size:10px;line-height:1.6;margin:0}
+.glossary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.term{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.term b{color:var(--gold2);font-size:12px}
+.term p{font-size:10px;color:var(--muted);line-height:1.6;margin:8px 0 0}
+.ai{padding:28px;background:linear-gradient(110deg,#1b180f,#101216);border:1px solid #55472d;border-radius:8px;display:flex;gap:18px;align-items:center}
+.ai-symbol{font-size:40px;color:var(--gold2)}
+.ai p{font-size:11px;color:var(--muted);line-height:1.7;margin:0}
+.ai h3{margin-bottom:8px}
+footer{padding:26px 0;border-top:1px solid var(--line);color:var(--muted);font-size:10px;line-height:1.8}
+footer strong{color:var(--gold2);font:800 15px Manrope;letter-spacing:2px}
+.footerbottom{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:15px;margin-top:15px;font-size:8px;letter-spacing:1px}
+.search{width:100%;margin-bottom:13px}
+.search:focus{outline:1px solid var(--gold)}
+@media(max-width:1200px){
+ .company-grid{grid-template-columns:repeat(4,1fr)}
+ .learning,.glossary{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:900px){
+ .analytics-grid{grid-template-columns:1fr}
+ .metrics{grid-template-columns:repeat(2,1fr)}
+ .company-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:700px){
+ .sidebar{transform:translateX(-105%);box-shadow:15px 0 40px #0009}
+ .sidebar.open{transform:translateX(0)}
+ main{margin:0;padding:0 14px}
+ .menu{display:block}
+ .topbar{height:58px}
+ .topright .marketstatus{display:none}
+ .welcome{flex-direction:column;align-items:start;padding-top:29px}
+ .datebox{width:100%}
+ .heading{align-items:start;flex-direction:column}
+ .company-grid{grid-template-columns:repeat(2,1fr)}
+ .learning,.glossary{grid-template-columns:1fr 1fr}
+ .card{padding:14px}
+ .canvas-main{height:245px}
+ .info{flex-wrap:wrap}
+ .footerbottom{flex-direction:column}
+ .chart-frame{min-height:430px}
+}
+@media(max-width:420px){
+ .learning,.glossary{grid-template-columns:1fr}
+ .topright .clock{display:none}
+}
+</style>
 </head>
+
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#overview">
-        <span class="brand-mark">◆</span>
-        <span class="brand-name">BLACK <b>AURUM</b><small>GLOBAL FINANCIAL INTELLIGENCE</small></span>
-      </a>
+<aside class="sidebar" id="sidebar">
+ <a class="brand" href="#overview">
+  <span class="logo">◆</span>
+  <span><strong>BLACK <b>AURUM</b></strong><small>GLOBAL FINANCIAL INTELLIGENCE</small></span>
+ </a>
 
-      <div class="side-label">PLATAFORMA</div>
-      <nav class="side-nav">
-        <a class="nav-link active" href="#overview"><span>◈</span> Visão geral</a>
-        <a class="nav-link" href="#markets"><span>▥</span> Mercados globais</a>
-        <a class="nav-link" href="#charts"><span>⌁</span> Gráficos</a>
-        <a class="nav-link" href="#companies"><span>▦</span> Empresas</a>
-        <a class="nav-link" href="#watchlist"><span>☆</span> Watchlist</a>
-        <a class="nav-link" href="#portfolio"><span>◫</span> Portefólio virtual</a>
-      </nav>
+ <div class="side-label">PLATAFORMA</div>
+ <nav class="nav">
+  <a class="active" href="#overview"><span>◈</span>Visão geral</a>
+  <a href="#markets"><span>▥</span>Mercados globais</a>
+  <a href="#charts"><span>⌁</span>Terminal de gráficos</a>
+  <a href="#analytics"><span>◉</span>Análise avançada</a>
+  <a href="#companies"><span>▦</span>Empresas</a>
+  <a href="#watchlist"><span>☆</span>Watchlist</a>
+  <a href="#portfolio"><span>◫</span>Portefólio virtual</a>
+ </nav>
 
-      <div class="side-label">INTELIGÊNCIA</div>
-      <nav class="side-nav">
-        <a class="nav-link" href="#economy"><span>◎</span> Economia</a>
-        <a class="nav-link" href="#calendar"><span>▣</span> Calendário económico</a>
-        <a class="nav-link" href="#news"><span>▤</span> Notícias</a>
-        <a class="nav-link" href="#academy"><span>⌂</span> Aurum Academy</a>
-        <a class="nav-link" href="#glossary"><span>≡</span> Glossário</a>
-        <a class="nav-link" href="#aurum-ai"><span>✧</span> Aurum AI</a>
-      </nav>
+ <div class="side-label">INTELIGÊNCIA</div>
+ <nav class="nav">
+  <a href="#economy"><span>◎</span>Economia</a>
+  <a href="#calendar"><span>▣</span>Calendário económico</a>
+  <a href="#news"><span>▤</span>Notícias</a>
+  <a href="#academy"><span>⌂</span>Aurum Academy</a>
+  <a href="#glossary"><span>≡</span>Glossário</a>
+  <a href="#ai"><span>✧</span>Aurum AI</a>
+ </nav>
+ <div class="sidebar-bottom"><span class="online">SISTEMA ONLINE</span><br><br>BLACK AURUM · V2.0</div>
+</aside>
 
-      <div class="sidebar-bottom">
-        <div class="sidebar-status"><i></i> SISTEMA ONLINE</div>
-        <div class="sidebar-version">BLACK AURUM · V1.0</div>
-      </div>
-    </aside>
-
-    <main class="main-content" id="overview">
-      <header class="topbar">
-        <button class="menu-button" id="menuButton" aria-label="Abrir menu">☰</button>
-        <div class="breadcrumb">PLATAFORMA <span>/</span> <b>VISÃO GERAL</b></div>
-        <div class="topbar-right">
-          <span class="market-status"><i></i> DADOS DE MERCADO</span>
-          <span class="clock" id="clock">--:--:--</span>
-          <button class="icon-button" id="themeButton" aria-label="Alternar tema">◐</button>
-        </div>
-      </header>
-
-      <section class="welcome-row">
-        <div>
-          <div class="eyebrow">MONITORIZAÇÃO GLOBAL · 01</div>
-          <h1>Global <span>Market Intelligence.</span></h1>
-          <p class="muted">Uma visão abrangente dos mercados, empresas e indicadores económicos.</p>
-        </div>
-        <div class="date-panel">
-          <span>HORA LOCAL</span>
-          <strong id="dateText">A carregar...</strong>
-          <small>PAINEL INFORMATIVO</small>
-        </div>
-      </section>
-
-      <section class="ticker-section">
-        <div class="section-kicker">GLOBAL MARKET TICKER</div>
-        <div class="widget-frame ticker-frame"><div id="tickerTape"></div></div>
-      </section>
-
-      <section class="metric-grid">
-        <article class="metric-card">
-          <span class="metric-label">MERCADOS ACOMPANHADOS</span>
-          <strong>GLOBAL</strong>
-          <small>Ações · Índices · Forex · Cripto</small>
-        </article>
-        <article class="metric-card">
-          <span class="metric-label">COBERTURA DE EMPRESAS</span>
-          <strong>WORLDWIDE</strong>
-          <small>Empresas e setores internacionais</small>
-        </article>
-        <article class="metric-card">
-          <span class="metric-label">ANÁLISE DE MERCADO</span>
-          <strong>24 / 7</strong>
-          <small>Conteúdo e acompanhamento educativo</small>
-        </article>
-        <article class="metric-card">
-          <span class="metric-label">MODO DA PLATAFORMA</span>
-          <strong>EDUCACIONAL</strong>
-          <small>Sem execução de transações reais</small>
-        </article>
-      </section>
-
-      <section class="content-section" id="markets">
-        <div class="section-heading">
-          <div><div class="eyebrow">01 / GLOBAL OVERVIEW</div><h2>Mercados globais</h2></div>
-          <span class="section-note">ÍNDICES · FOREX · MATÉRIAS-PRIMAS</span>
-        </div>
-        <div class="widget-frame market-overview-frame"><div id="marketOverview"></div></div>
-      </section>
-
-      <section class="content-section" id="charts">
-        <div class="section-heading">
-          <div><div class="eyebrow">02 / MARKET ANALYSIS</div><h2>Terminal de gráficos</h2></div>
-          <span class="section-note">GRÁFICOS INTERATIVOS</span>
-        </div>
-        <div class="chart-toolbar">
-          <span class="chart-symbol">NASDAQ: AAPL <small>APPLE INC.</small></span>
-          <span class="live-label"><i></i> DADOS DO FORNECEDOR</span>
-        </div>
-        <div class="widget-frame main-chart"><div id="advancedChart"></div></div>
-      </section>
-
-      <section class="content-section" id="companies">
-        <div class="section-heading">
-          <div><div class="eyebrow">03 / EQUITY RESEARCH</div><h2>Empresas em destaque</h2></div>
-          <span class="section-note">EMPRESAS INTERNACIONAIS</span>
-        </div>
-        <p class="section-description">Acompanha algumas das empresas mais conhecidas de diferentes setores e regiões.</p>
-        <div class="company-grid">
-          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-AAPL/" target="_blank" rel="noopener"><b>AAPL</b><span>Apple</span><small>Tecnologia · EUA</small></a>
-          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-MSFT/" target="_blank" rel="noopener"><b>MSFT</b><span>Microsoft</span><small>Tecnologia · EUA</small></a>
-          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-NVDA/" target="_blank" rel="noopener"><b>NVDA</b><span>NVIDIA</span><small>Semicondutores · EUA</small></a>
-          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-AMZN/" target="_blank" rel="noopener"><b>AMZN</b><span>Amazon</span><small>Comércio · EUA</small></a>
-          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-GOOGL/" target="_blank" rel="noopener"><b>GOOGL</b><span>Alphabet</span><small>Comunicação · EUA</small></a>
-          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-META/" target="_blank" rel="noopener"><b>META</b><span>Meta Platforms</span><small>Comunicação · EUA</small></a>
-          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-TSLA/" target="_blank" rel="noopener"><b>TSLA</b><span>Tesla</span><small>Automóvel · EUA</small></a>
-          <a class="company-card" href="https://www.tradingview.com/symbols/NYSE-BRK.B/" target="_blank" rel="noopener"><b>BRK.B</b><span>Berkshire Hathaway</span><small>Financeiro · EUA</small></a>
-          <a class="company-card" href="https://www.tradingview.com/symbols/NYSE-JPM/" target="_blank" rel="noopener"><b>JPM</b><span>JPMorgan Chase</span><small>Banca · EUA</small></a>
-          <a class="company-card" href="https://www.tradingview.com/symbols/NYSE-V/" target="_blank" rel="noopener"><b>V</b><span>Visa</span><small>Pagamentos · EUA</small></a>
-          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-NFLX/" target="_blank" rel="noopener"><b>NFLX</b><span>Netflix</span><small>Entretenimento · EUA</small></a>
-          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-AVGO/" target="_blank" rel="noopener"><b>AVGO</b><span>Broadcom</span><small>Semicondutores · EUA</small></a>
-          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-AMD/" target="_blank" rel="noopener"><b>AMD</b><span>AMD</span><small>Semicondutores · EUA</small></a>
-          <a class="company-card" href="https://www.tradingview.com/symbols/NYSE-KO/" target="_blank" rel="noopener"><b>KO</b><span>Coca-Cola</span><small>Bens de consumo · EUA</small></a>
-          <a class="company-card" href="https://www.tradingview.com/symbols/NYSE-MCD/" target="_blank" rel="noopener"><b>MCD</b><span>McDonald's</span><small>Restauração · EUA</small></a>
-          <a class="company-card" href="https://www.tradingview.com/symbols/NYSE-ORCL/" target="_blank" rel="noopener"><b>ORCL</b><span>Oracle</span><small>Tecnologia · EUA</small></a>
-        </div>
-      </section>
-
-      <section class="content-section" id="watchlist">
-        <div class="section-heading">
-          <div><div class="eyebrow">04 / PERSONAL MONITOR</div><h2>Watchlist global</h2></div>
-          <span class="section-note">LISTA DE ACOMPANHAMENTO</span>
-        </div>
-        <div class="widget-frame"><div id="marketQuotes"></div></div>
-      </section>
-
-      <section class="content-section" id="portfolio">
-        <div class="section-heading">
-          <div><div class="eyebrow">05 / VIRTUAL EXPERIENCE</div><h2>Portefólio virtual</h2></div>
-          <span class="section-note">SIMULAÇÃO EDUCATIVA</span>
-        </div>
-        <div class="info-panel">
-          <div class="info-icon">◫</div>
-          <div><h3>Aprende a acompanhar um portefólio</h3><p>Esta área é reservada a exercícios educativos com valores fictícios. Não representa dinheiro real, não executa ordens e não está ligada a corretoras.</p></div>
-          <span class="tag">MODO DEMONSTRAÇÃO</span>
-        </div>
-      </section>
-
-      <section class="content-section" id="economy">
-        <div class="section-heading">
-          <div><div class="eyebrow">06 / MACROECONOMICS</div><h2>Mapa de ações globais</h2></div>
-          <span class="section-note">VISÃO POR EMPRESA E SETOR</span>
-        </div>
-        <div class="widget-frame heatmap-frame"><div id="stockHeatmap"></div></div>
-      </section>
-
-      <section class="content-section" id="calendar">
-        <div class="section-heading">
-          <div><div class="eyebrow">07 / ECONOMIC EVENTS</div><h2>Calendário económico</h2></div>
-          <span class="section-note">EVENTOS E INDICADORES</span>
-        </div>
-        <div class="widget-frame calendar-frame"><div id="economicCalendar"></div></div>
-      </section>
-
-      <section class="content-section" id="news">
-        <div class="section-heading">
-          <div><div class="eyebrow">08 / FINANCIAL MEDIA</div><h2>Notícias e contexto de mercado</h2></div>
-          <span class="section-note">NOTÍCIAS EXTERNAS</span>
-        </div>
-        <div class="widget-frame news-frame"><div id="marketNews"></div></div>
-      </section>
-
-      <section class="content-section" id="academy">
-        <div class="section-heading">
-          <div><div class="eyebrow">09 / KNOWLEDGE</div><h2>Aurum Academy</h2></div>
-          <span class="section-note">APRENDIZAGEM FINANCEIRA</span>
-        </div>
-        <div class="learning-grid">
-          <article class="learning-card"><span>01</span><h3>Fundamentos dos mercados</h3><p>Aprende o que são ações, índices, obrigações e mercados financeiros.</p></article>
-          <article class="learning-card"><span>02</span><h3>Leitura de gráficos</h3><p>Conhece velas, tendências, volumes e intervalos temporais.</p></article>
-          <article class="learning-card"><span>03</span><h3>Economia global</h3><p>Descobre inflação, taxas de juro, bancos centrais e PIB.</p></article>
-          <article class="learning-card"><span>04</span><h3>Gestão de risco</h3><p>Estuda incerteza, diversificação e decisões responsáveis.</p></article>
-        </div>
-      </section>
-
-      <section class="content-section" id="glossary">
-        <div class="section-heading">
-          <div><div class="eyebrow">10 / FINANCIAL DICTIONARY</div><h2>Glossário financeiro</h2></div>
-          <span class="section-note">CONCEITOS ESSENCIAIS</span>
-        </div>
-        <input class="search-input" id="glossarySearch" type="search" placeholder="Pesquisar um conceito...">
-        <div class="glossary-grid" id="glossaryList">
-          <article class="glossary-item"><b>Ação</b><p>Uma unidade que representa uma participação no capital de uma empresa.</p></article>
-          <article class="glossary-item"><b>Índice</b><p>Uma medida que acompanha o desempenho de um conjunto de ativos.</p></article>
-          <article class="glossary-item"><b>Volatilidade</b><p>Uma medida da intensidade das variações de preço ao longo do tempo.</p></article>
-          <article class="glossary-item"><b>Inflação</b><p>Subida generalizada dos preços de bens e serviços numa economia.</p></article>
-          <article class="glossary-item"><b>Liquidez</b><p>Facilidade com que um ativo pode ser convertido em dinheiro.</p></article>
-          <article class="glossary-item"><b>Diversificação</b><p>Distribuição de exposição por diferentes ativos ou setores.</p></article>
-          <article class="glossary-item"><b>Capitalização bolsista</b><p>Valor de mercado de uma empresa cotada, calculado através do preço das ações e do número de ações.</p></article>
-          <article class="glossary-item"><b>Taxa de juro</b><p>O custo de pedir dinheiro emprestado ou a remuneração de uma poupança.</p></article>
-        </div>
-      </section>
-
-      <section class="content-section" id="aurum-ai">
-        <div class="section-heading">
-          <div><div class="eyebrow">11 / INTELLIGENCE LAB</div><h2>Aurum AI</h2></div>
-          <span class="section-note">CENTRO DE APRENDIZAGEM</span>
-        </div>
-        <div class="ai-panel">
-          <div class="ai-symbol">✧</div>
-          <div><div class="eyebrow">AURUM INTELLIGENCE</div><h3>Compreende os mercados. Aprende a fazer melhores perguntas.</h3><p>Explora conceitos financeiros, interpreta indicadores e aprende a distinguir informação, opinião e especulação. Esta área é educativa e não fornece recomendações personalizadas de investimento.</p></div>
-        </div>
-      </section>
-
-      <footer class="footer">
-        <div class="footer-brand">BLACK <b>AURUM</b></div>
-        <p>Plataforma independente de educação financeira e informação de mercado.</p>
-        <p class="disclaimer">Os dados podem ter atrasos consoante o mercado e o fornecedor. Conteúdo exclusivamente educativo. Não constitui aconselhamento financeiro nem permite executar transações.</p>
-        <div class="footer-bottom"><span>© 2026 BLACK AURUM</span><span>MARKET INTELLIGENCE · EDUCATION · RESEARCH</span></div>
-      </footer>
-    </main>
+<main id="overview">
+ <header class="topbar">
+  <button class="menu" id="menuButton">☰</button>
+  <div class="breadcrumb">PLATAFORMA / <b>VISÃO GERAL</b></div>
+  <div class="topright">
+   <span class="marketstatus">● MARKET DATA</span>
+   <span class="clock" id="clock">--:--:--</span>
   </div>
+ </header>
+
+ <section class="welcome">
+  <div>
+   <div class="eyebrow">GLOBAL FINANCIAL INTELLIGENCE · 01</div>
+   <h1>Global <span>Market Intelligence.</span></h1>
+   <p class="muted">Uma visão abrangente dos mercados, empresas e economia global.</p>
+  </div>
+  <div class="datebox"><small>HORA LOCAL</small><strong id="date">A carregar...</strong><small>PAINEL INFORMATIVO</small></div>
+ </section>
+
+ <div class="ticker"><div id="ticker"></div></div>
+
+ <section class="metrics">
+  <article class="metric"><small>COBERTURA</small><strong>GLOBAL</strong><span>Mercados internacionais</span></article>
+  <article class="metric"><small>CLASSES DE ATIVOS</small><strong>05+</strong><span>Ações, Forex, cripto e mais</span></article>
+  <article class="metric"><small>ANÁLISE</small><strong>24 / 7</strong><span>Informação e aprendizagem</span></article>
+  <article class="metric"><small>PLATAFORMA</small><strong>EDUCACIONAL</strong><span>Modo de demonstração</span></article>
+ </section>
+
+ <section class="section" id="markets">
+  <div class="heading"><div><div class="eyebrow">01 / GLOBAL OVERVIEW</div><h2>Mercados globais</h2></div><span class="note">ÍNDICES · FOREX · CRIPTO</span></div>
+  <div class="frame market-frame frame-pad"><div id="marketOverview"></div></div>
+ </section>
+
+ <section class="section" id="charts">
+  <div class="heading"><div><div class="eyebrow">02 / MARKET TERMINAL</div><h2>Terminal de gráficos</h2></div><span class="note">INTERACTIVE CHARTS</span></div>
+  <div class="chart-toolbar">
+   <div><strong>Apple Inc.</strong> <small>NASDAQ:AAPL · TradingView</small></div>
+   <select id="chartSymbol">
+    <option value="NASDAQ:AAPL">Apple</option>
+    <option value="NASDAQ:MSFT">Microsoft</option>
+    <option value="NASDAQ:NVDA">NVIDIA</option>
+    <option value="NASDAQ:AMZN">Amazon</option>
+    <option value="NASDAQ:GOOGL">Alphabet</option>
+    <option value="NASDAQ:TSLA">Tesla</option>
+    <option value="BINANCE:BTCUSDT">Bitcoin</option>
+    <option value="BINANCE:ETHUSDT">Ethereum</option>
+    <option value="FX:EURUSD">EUR/USD</option>
+    <option value="OANDA:XAUUSD">Ouro</option>
+   </select>
+  </div>
+  <div class="frame chart-frame frame-pad"><div id="advancedChart"></div></div>
+ </section>
+
+ <section class="section" id="analytics">
+  <div class="heading"><div><div class="eyebrow">03 / ADVANCED ANALYTICS</div><h2>Centro de análise</h2></div><span class="note">CHARTS & DATA</span></div>
+  <div class="analytics-grid">
+   <article class="card">
+    <div class="cardhead"><div><div class="eyebrow">DEMONSTRAÇÃO</div><h3>Evolução por período</h3></div>
+     <div class="controls" id="chartControls">
+      <button class="active" data-type="bar">Barras</button>
+      <button data-type="line">Linha</button>
+      <button data-type="area">Área</button>
+     </div>
+    </div>
+    <div class="canvas-main"><canvas id="performanceChart"></canvas></div>
+    <p class="disclaimer">Dados fictícios para demonstração. Não representam cotações reais.</p>
+   </article>
+   <article class="card">
+    <div class="cardhead"><div><div class="eyebrow">DISTRIBUIÇÃO</div><h3>Por setor</h3></div><span class="tag">EXEMPLO</span></div>
+    <div class="canvas-pie"><canvas id="sectorChart"></canvas></div>
+    <div class="legend">
+     <span><i style="background:#c9a45c"></i>Tecnologia</span>
+     <span><i style="background:#8d7447"></i>Financeiro</span>
+     <span><i style="background:#d7c49c"></i>Saúde</span>
+     <span><i style="background:#777e88"></i>Energia</span>
+     <span><i style="background:#414852"></i>Outros</span>
+    </div>
+    <p class="disclaimer">Distribuição ilustrativa, não representa uma carteira real.</p>
+   </article>
+  </div>
+ </section>
+
+ <section class="section" id="companies">
+  <div class="heading"><div><div class="eyebrow">04 / EQUITY RESEARCH</div><h2>Empresas internacionais</h2></div><span class="note">GLOBAL COMPANIES</span></div>
+  <input class="search" id="companySearch" placeholder="Pesquisar empresa ou símbolo...">
+  <div class="company-grid" id="companyGrid">
+   <a class="company" href="https://www.tradingview.com/symbols/NASDAQ-AAPL/" target="_blank"><b>AAPL</b><span>Apple</span><small>Tecnologia · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NASDAQ-MSFT/" target="_blank"><b>MSFT</b><span>Microsoft</span><small>Tecnologia · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NASDAQ-NVDA/" target="_blank"><b>NVDA</b><span>NVIDIA</span><small>Semicondutores · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NASDAQ-AMZN/" target="_blank"><b>AMZN</b><span>Amazon</span><small>Comércio · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NASDAQ-GOOGL/" target="_blank"><b>GOOGL</b><span>Alphabet</span><small>Tecnologia · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NASDAQ-META/" target="_blank"><b>META</b><span>Meta</span><small>Comunicação · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NASDAQ-TSLA/" target="_blank"><b>TSLA</b><span>Tesla</span><small>Automóvel · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NASDAQ-NFLX/" target="_blank"><b>NFLX</b><span>Netflix</span><small>Entretenimento · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NASDAQ-AMD/" target="_blank"><b>AMD</b><span>AMD</span><small>Semicondutores · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NASDAQ-AVGO/" target="_blank"><b>AVGO</b><span>Broadcom</span><small>Semicondutores · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-JPM/" target="_blank"><b>JPM</b><span>JPMorgan</span><small>Banca · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-V/" target="_blank"><b>V</b><span>Visa</span><small>Pagamentos · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-MA/" target="_blank"><b>MA</b><span>Mastercard</span><small>Pagamentos · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-KO/" target="_blank"><b>KO</b><span>Coca-Cola</span><small>Consumo · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-MCD/" target="_blank"><b>MCD</b><span>McDonald's</span><small>Restauração · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-WMT/" target="_blank"><b>WMT</b><span>Walmart</span><small>Retalho · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-BRK.B/" target="_blank"><b>BRK.B</b><span>Berkshire</span><small>Financeiro · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-ORCL/" target="_blank"><b>ORCL</b><span>Oracle</span><small>Tecnologia · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-XOM/" target="_blank"><b>XOM</b><span>Exxon Mobil</span><small>Energia · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-CVX/" target="_blank"><b>CVX</b><span>Chevron</span><small>Energia · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-NKE/" target="_blank"><b>NKE</b><span>Nike</span><small>Consumo · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-DIS/" target="_blank"><b>DIS</b><span>Disney</span><small>Media · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-PFE/" target="_blank"><b>PFE</b><span>Pfizer</span><small>Saúde · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-LLY/" target="_blank"><b>LLY</b><span>Eli Lilly</span><small>Saúde · EUA</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/XETR-SAP/" target="_blank"><b>SAP</b><span>SAP</span><small>Tecnologia · Alemanha</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-BABA/" target="_blank"><b>BABA</b><span>Alibaba</span><small>Comércio · China</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-TTE/" target="_blank"><b>TTE</b><span>TotalEnergies</span><small>Energia · França</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-NVO/" target="_blank"><b>NVO</b><span>Novo Nordisk</span><small>Saúde · Dinamarca</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-SPOT/" target="_blank"><b>SPOT</b><span>Spotify</span><small>Media · Suécia</small></a>
+   <a class="company" href="https://www.tradingview.com/symbols/NYSE-SONY/" target="_blank"><b>SONY</b><span>Sony</span><small>Eletrónica · Japão</small></a>
+  </div>
+ </section>
+
+ <section class="section" id="watchlist">
+  <div class="heading"><div><div class="eyebrow">05 / MONITOR</div><h2>Watchlist global</h2></div></div>
+  <div class="frame frame-pad"><div id="marketQuotes"></div></div>
+ </section>
+
+ <section class="section" id="portfolio">
+  <div class="heading"><div><div class="eyebrow">06 / VIRTUAL EXPERIENCE</div><h2>Portefólio virtual</h2></div><span class="note">DEMONSTRAÇÃO</span></div>
+  <div class="info"><div style="font-size:30px;color:var(--gold)">◫</div><div><h3>Ambiente de simulação</h3><p>Área educativa para aprender a acompanhar um portefólio. Não utiliza dinheiro real nem executa transações.</p></div><span class="tag">DEMO</span></div>
+ </section>
+
+ <section class="section" id="economy">
+  <div class="heading"><div><div class="eyebrow">07 / MARKET MAP</div><h2>Mapa de ações</h2></div></div>
+  <div class="frame frame-pad heatmap"><div id="stockHeatmap"></div></div>
+ </section>
+
+ <section class="section" id="calendar">
+  <div class="heading"><div><div class="eyebrow">08 / EVENTS</div><h2>Calendário económico</h2></div></div>
+  <div class="frame frame-pad" style="min-height:480px"><div id="economicCalendar"></div></div>
+ </section>
+
+ <section class="section" id="news">
+  <div class="heading"><div><div class="eyebrow">09 / FINANCIAL MEDIA</div><h2>Notícias de mercado</h2></div></div>
+  <div class="frame frame-pad" style="min-height:470px"><div id="marketNews"></div></div>
+ </section>
+
+ <section class="section" id="academy">
+  <div class="heading"><div><div class="eyebrow">10 / KNOWLEDGE</div><h2>Aurum Academy</h2></div></div>
+  <div class="learning">
+   <article class="lesson"><b>01</b><h3>Fundamentos</h3><p>Aprende ações, índices, obrigações e mercados financeiros.</p></article>
+   <article class="lesson"><b>02</b><h3>Análise técnica</h3><p>Conhece velas japonesas, tendências e volumes.</p></article>
+   <article class="lesson"><b>03</b><h3>Macroeconomia</h3><p>Descobre inflação, juros, PIB e bancos centrais.</p></article>
+   <article class="lesson"><b>04</b><h3>Gestão de risco</h3><p>Estuda diversificação e incerteza nos mercados.</p></article>
+  </div>
+ </section>
+
+ <section class="section" id="glossary">
+  <div class="heading"><div><div class="eyebrow">11 / DICTIONARY</div><h2>Glossário financeiro</h2></div></div>
+  <input class="search" id="glossarySearch" placeholder="Pesquisar conceito financeiro...">
+  <div class="glossary" id="glossaryList">
+   <article class="term"><b>Ação</b><p>Participação no capital de uma empresa.</p></article>
+   <article class="term"><b>Índice</b><p>Indicador que acompanha um conjunto de ativos.</p></article>
+   <article class="term"><b>Volatilidade</b><p>Intensidade das variações de preço.</p></article>
+   <article class="term"><b>Inflação</b><p>Subida generalizada dos preços.</p></article>
+   <article class="term"><b>Liquidez</b><p>Facilidade de converter um ativo em dinheiro.</p></article>
+   <article class="term"><b>Diversificação</b><p>Distribuição por diferentes ativos e setores.</p></article>
+   <article class="term"><b>Capitalização</b><p>Valor de mercado de uma empresa.</p></article>
+   <article class="term"><b>Taxa de juro</b><p>Custo de empréstimo ou remuneração da poupança.</p></article>
+   <article class="term"><b>Dividendos</b><p>Distribuição de parte dos resultados aos acionistas.</p></article>
+   <article class="term"><b>ETF</b><p>Fundo negociado em bolsa que acompanha um índice ou conjunto de ativos.</p></article>
+   <article class="term"><b>Spread</b><p>Diferença entre dois preços ou taxas.</p></article>
+   <article class="term"><b>Bear Market</b><p>Período prolongado de tendência descendente.</p></article>
+  </div>
+ </section>
+
+ <section class="section" id="ai">
+  <div class="heading"><div><div class="eyebrow">12 / INTELLIGENCE LAB</div><h2>Aurum AI</h2></div></div>
+  <div class="ai"><div class="ai-symbol">✧</div><div><div class="eyebrow">AURUM INTELLIGENCE</div><h3>Compreende os mercados. Aprende a fazer melhores perguntas.</h3><p>Explora conceitos, interpreta indicadores e aprende a distinguir informação, opinião e especulação. Esta área é educativa e não fornece recomendações personalizadas de investimento.</p></div></div>
+ </section>
+
+ <footer>
+  <strong>BLACK AURUM</strong>
+  <p>Investment · Finance · Operations</p>
+  <p>Plataforma independente de educação financeira e informação de mercado.</p>
+  <p>Os dados podem ter atrasos consoante a bolsa e o fornecedor. Os gráficos de demonstração usam valores fictícios. Não constitui aconselhamento financeiro nem permite executar transações.</p>
+  <div class="footerbottom"><span>© 2026 BLACK AURUM</span><span>GLOBAL FINANCIAL INTELLIGENCE</span></div>
+ </footer>
+</main>
+
+<script>
+const BASE="https://s3.tradingview.com/external-embedding/";
+
+function widget(id,file,config){
+ const el=document.getElementById(id);
+ if(!el)return;
+ el.innerHTML="";
+ const script=document.createElement("script");
+ script.src=BASE+file;
+ script.async=true;
+ script.innerHTML=JSON.stringify(config);
+ el.appendChild(script);
+}
+const common={
+ colorTheme:"dark",isTransparent:true,
+ backgroundColor:"rgba(13,16,20,0)",locale:"pt",width:"100%"
+};
+
+// TICKER
+widget("ticker","embed-widget-ticker-tape.js",{
+ ...common,displayMode:"adaptive",showSymbolLogo:true,
+ symbols:[
+  {proName:"NASDAQ:AAPL",title:"Apple"},
+  {proName:"NASDAQ:MSFT",title:"Microsoft"},
+  {proName:"NASDAQ:NVDA",title:"NVIDIA"},
+  {proName:"NASDAQ:AMZN",title:"Amazon"},
+  {proName:"NASDAQ:GOOGL",title:"Alphabet"},
+  {proName:"NASDAQ:META",title:"Meta"},
+  {proName:"BINANCE:BTCUSDT",title:"Bitcoin"},
+  {proName:"BINANCE:ETHUSDT",title:"Ethereum"},
+  {proName:"FX:EURUSD",title:"EUR/USD"},
+  {proName:"OANDA:XAUUSD",title:"Gold"}
+ ]
+});
+
+// MARKET OVERVIEW
+widget("marketOverview","embed-widget-market-overview.js",{
+ ...common,height:390,showChart:true,
+ tabs:[
+  {title:"Índices",symbols:[
+   {s:"FOREXCOM:SPXUSD",d:"S&P 500"},
+   {s:"NASDAQ:NDX",d:"Nasdaq 100"},
+   {s:"INDEX:DJI",d:"Dow Jones"},
+   {s:"INDEX:DEU40",d:"DAX"},
+   {s:"INDEX:CAC40",d:"CAC 40"},
+   {s:"INDEX:NKY",d:"Nikkei"}
+  ]},
+  {title:"Forex",symbols:[
+   {s:"FX:EURUSD",d:"EUR/USD"},
+   {s:"FX:GBPUSD",d:"GBP/USD"},
+   {s:"FX:USDJPY",d:"USD/JPY"},
+   {s:"FX:AUDUSD",d:"AUD/USD"}
+  ]},
+  {title:"Cripto",symbols:[
+   {s:"BINANCE:BTCUSDT",d:"Bitcoin"},
+   {s:"BINANCE:ETHUSDT",d:"Ethereum"},
+   {s:"BINANCE:SOLUSDT",d:"Solana"},
+   {s:"BINANCE:XRPUSDT",d:"XRP"},
+   {s:"BINANCE:BNBUSDT",d:"BNB"}
+  ]},
+  {title:"Commodities",symbols:[
+   {s:"OANDA:XAUUSD",d:"Ouro"},
+   {s:"OANDA:XAGUSD",d:"Prata"},
+   {s:"TVC:USOIL",d:"Petróleo WTI"},
+   {s:"TVC:UKOIL",d:"Brent"}
+  ]}
+ ]
+});
+
+// ADVANCED CHART
+let currentSymbol="NASDAQ:AAPL";
+function loadAdvancedChart(symbol){
+ currentSymbol=symbol;
+ widget("advancedChart","embed-widget-advanced-chart.js",{
+  ...common,autosize:true,height:510,symbol,
+  interval:"D",timezone:"Europe/Lisbon",style:"1",
+  withdateranges:true,hide_side_toolbar:false,
+  allow_symbol_change:true,save_image:false,
+  details:true,hotlist:true,
+  studies:["STD;Volume"],
+  support_host:"https://www.tradingview.com"
+ });
+}
+loadAdvancedChart(currentSymbol);
+document.getElementById("chartSymbol").addEventListener("change",e=>{
+ loadAdvancedChart(e.target.value);
+});
+
+// WATCHLIST
+widget("marketQuotes","embed-widget-market-quotes.js",{
+ ...common,height:540,showSymbolLogo:true,
+ symbolsGroups:[
+  {name:"Tecnologia",symbols:[
+   {name:"NASDAQ:AAPL"},{name:"NASDAQ:MSFT"},
+   {name:"NASDAQ:NVDA"},{name:"NASDAQ:AMZN"},
+   {name:"NASDAQ:GOOGL"},{name:"NASDAQ:META"},
+   {name:"NASDAQ:AMD"},{name:"NASDAQ:AVGO"},
+   {name:"NASDAQ:ORCL"},{name:"NASDAQ:NFLX"}
+  ]},
+  {name:"Financeiro",symbols:[
+   {name:"NYSE:JPM"},{name:"NYSE:V"},
+   {name:"NYSE:MA"},{name:"NYSE:BRK.B"}
+  ]},
+  {name:"Cripto",symbols:[
+   {name:"BINANCE:BTCUSDT"},{name:"BINANCE:ETHUSDT"},
+   {name:"BINANCE:SOLUSDT"},{name:"BINANCE:XRPUSDT"}
+  ]}
+ ]
+});
+
+// HEATMAP
+widget("stockHeatmap","embed-widget-stock-heatmap.js",{
+ ...common,height:500,dataSource:"SPX500",
+ grouping:"sector",blockSize:"market_cap_basic",
+ blockColor:"change",hasTopBar:true,
+ isZoomEnabled:true,hasSymbolTooltip:true
+});
+
+// ECONOMIC CALENDAR
+widget("economicCalendar","embed-widget-events.js",{
+ colorTheme:"dark",isTransparent:true,width:"100%",
+ height:480,locale:"pt",
+ importanceFilter:"-1,0,1",
+ countryFilter:"us,eu,gb,de,fr,cn,jp,ca,au,ch",
+ timeZone:"Europe/Lisbon"
+});
+
+// NEWS
+widget("marketNews","embed-widget-timeline.js",{
+ colorTheme:"dark",isTransparent:true,
+ displayMode:"regular",width:"100%",
+ height:470,feedMode:"market",
+ market:"stock",locale:"pt"
+});
+
+// CLOCK
+function updateClock(){
+ const now=new Date();
+ document.getElementById("clock").textContent=
+  now.toLocaleTimeString("pt-PT",{timeZone:"Europe/Lisbon"});
+ document.getElementById("date").textContent=
+  now.toLocaleDateString("pt-PT",{
+   timeZone:"Europe/Lisbon",day:"2-digit",
+   month:"long",year:"numeric"
+  });
+}
+updateClock();
+setInterval(updateClock,1000);
+
+// MOBILE MENU
+const sidebar=document.getElementById("sidebar");
+document.getElementById("menuButton").onclick=()=>{
+ sidebar.classList.toggle("open");
+};
+document.querySelectorAll(".nav a").forEach(a=>{
+ a.addEventListener("click",()=>{
+  document.querySelectorAll(".nav a").forEach(x=>x.classList.remove("active"));
+  a.classList.add("active");
+  sidebar.classList.remove("open");
+ });
+});
+
+// COMPANY SEARCH
+document.getElementById("companySearch").addEventListener("input",e=>{
+ const q=e.target.value.toLowerCase();
+ document.querySelectorAll(".company").forEach(card=>{
+  card.style.display=card.textContent.toLowerCase().includes(q)?"":"none";
+ });
+});
+
+// GLOSSARY SEARCH
+document.getElementById("glossarySearch").addEventListener("input",e=>{
+ const q=e.target.value.toLowerCase();
+ document.querySelectorAll(".term").forEach(card=>{
+  card.style.display=card.textContent.toLowerCase().includes(q)?"":"none";
+ });
+});
+
+// ADVANCED CHARTS — DEMO DATA
+if(window.Chart){
+ Chart.defaults.color="#9299a4";
+ Chart.defaults.font.family="DM Sans";
+
+ const labels=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+ const demo=[42,48,45,57,53,65,61,72,68,79,75,88];
+ const canvas=document.getElementById("performanceChart");
+ let performanceChart;
+
+ function drawChart(type){
+  if(performanceChart)performanceChart.destroy();
+  const area=type==="area";
+  performanceChart=new Chart(canvas,{
+   type:type==="area"?"line":type,
+   data:{
+    labels,
+    datasets:[{
+     label:"Índice demonstrativo",
+     data:demo,
+     backgroundColor:type==="bar"?"#c9a45c":
+      area?"rgba(201,164,92,.18)":"#c9a45c",
+     borderColor:"#c9a45c",
+     borderWidth:2,
+     borderRadius:type==="bar"?5:0,
+     fill:area,
+     tension:.38,
+     pointRadius:type==="bar"?0:3,
+     pointHoverRadius:6,
+     pointBackgroundColor:"#e8cc8d"
+    }]
+   },
+   options:{
+    responsive:true,maintainAspectRatio:false,
+    interaction:{intersect:false,mode:"index"},
+    plugins:{
+     legend:{display:false},
+     tooltip:{
+      backgroundColor:"#17191e",
+      titleColor:"#e8cc8d",
+      bodyColor:"#fff",
+      borderColor:"#59492d",borderWidth:1
+     }
+    },
+    scales:{
+     x:{grid:{display:false}},
+     y:{beginAtZero:true,grid:{color:"rgba(255,255,255,.06)"}}
+    }
+   }
+  });
+ }
+ drawChart("bar");
+
+ document.querySelectorAll("#chartControls button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+   document.querySelectorAll("#chartControls button").forEach(b=>b.classList.remove("active"));
+   btn.classList.add("active");
+   drawChart(btn.dataset.type);
+  });
+ });
+
+ new Chart(document.getElementById("sectorChart"),{
+  type:"doughnut",
+  data:{
+   labels:["Tecnologia","Financeiro","Saúde","Energia","Outros"],
+   datasets:[{
+    data:[35,22,16,12,15],
+    backgroundColor:["#c9a45c","#8d7447","#d7c49c","#777e88","#414852"],
+    borderColor:"#080a0d",borderWidth:4,hoverOffset:8
+   }]
+  },
+  options:{
+   responsive:true,maintainAspectRatio:false,
+   plugins:{
+    legend:{display:false},
+    tooltip:{backgroundColor:"#17191e",titleColor:"#e8cc8d"}
+   }
+  }
+ });
+}
+</script>
 </body>
 </html>
