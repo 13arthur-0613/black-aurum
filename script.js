@@ -1,199 +1,396 @@
-const chartElement = document.getElementById("chart");
 
-const chart = LightweightCharts.createChart(chartElement, {
-  width: chartElement.clientWidth,
-  height: 420,
-  layout: {
-    background: { color: "#111217" },
-    textColor: "#999999"
-  },
-  grid: {
-    vertLines: { color: "#202127" },
-    horzLines: { color: "#202127" }
-  },
-  rightPriceScale: {
-    borderColor: "#34343a"
-  },
-  timeScale: {
-    borderColor: "#34343a",
-    timeVisible: true
-  },
-  crosshair: {
-    mode: LightweightCharts.CrosshairMode.Normal
-  }
-});
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => document.querySelectorAll(selector);
 
-const assets = {
-  stocks: {
-    AAPL: { name: "Apple", price: 230 },
-    NVDA: { name: "NVIDIA", price: 145 },
-    MSFT: { name: "Microsoft", price: 420 }
-  },
-  crypto: {
-    BTC: { name: "Bitcoin", price: 95000 },
-    ETH: { name: "Ethereum", price: 3200 }
-  },
-  forex: {
-    EURUSD: { name: "EUR / USD", price: 1.08 },
-    GBPUSD: { name: "GBP / USD", price: 1.27 }
-  }
-};
+  // MARKET DATA — DEMONSTRATION ONLY
 
-let market = "stocks";
-let asset = "AAPL";
-let interval = "1h";
-let chartType = "candle";
-let activeSeries = null;
+  const markets = {
+    stocks: {
+      AAPL: { name: "Apple", price: 230, decimals: 2 },
+      NVDA: { name: "NVIDIA", price: 145, decimals: 2 },
+      MSFT: { name: "Microsoft", price: 420, decimals: 2 },
+      GOOGL: { name: "Alphabet", price: 175, decimals: 2 },
+      AMZN: { name: "Amazon", price: 205, decimals: 2 },
+      TSLA: { name: "Tesla", price: 350, decimals: 2 }
+    },
+    crypto: {
+      BTC: { name: "Bitcoin", price: 95000, decimals: 2 },
+      ETH: { name: "Ethereum", price: 3200, decimals: 2 },
+      SOL: { name: "Solana", price: 180, decimals: 2 },
+      XRP: { name: "XRP", price: 2.2, decimals: 4 },
+      ADA: { name: "Cardano", price: 0.8, decimals: 4 }
+    },
+    forex: {
+      EURUSD: { name: "EUR / USD", price: 1.08, decimals: 5 },
+      GBPUSD: { name: "GBP / USD", price: 1.27, decimals: 5 },
+      USDJPY: { name: "USD / JPY", price: 150, decimals: 3 },
+      AUDUSD: { name: "AUD / USD", price: 0.65, decimals: 5 }
+    }
+  };
 
-const steps = {
-  "1m": 60,
-  "5m": 300,
-  "15m": 900,
-  "30m": 1800,
-  "1h": 3600,
-  "4h": 14400,
-  "1d": 86400
-};
+  const intervals = {
+    "1m": 60,
+    "5m": 300,
+    "15m": 900,
+    "30m": 1800,
+    "1h": 3600,
+    "4h": 14400,
+    "1d": 86400,
+    "1w": 604800
+  };
 
-function generateData() {
-  const base = assets[market][asset].price;
-  const step = steps[interval];
-  const now = Math.floor(Date.now() / 1000);
-  const start = Math.floor(now / step) * step - 99 * step;
-  let previous = base;
-  const candles = [];
+  let currentMarket = "stocks";
+  let currentAsset = "AAPL";
+  let currentInterval = "1h";
+  let chartType = "candle";
+  let chart = null;
+  let series = null;
+  let candles = [];
 
-  for (let i = 0; i < 100; i++) {
-    const open = previous;
-    const change = (Math.random() - 0.49) * base * 0.012;
-    const close = Math.max(base * 0.1, open + change);
-    const high = Math.max(open, close) + Math.random() * base * 0.004;
-    const low = Math.min(open, close) - Math.random() * base * 0.004;
+  // CHART INITIALIZATION
 
-    candles.push({
-      time: start + i * step,
-      open,
-      high,
-      low,
-      close
-    });
+  const chartContainer = $("#chart");
 
-    previous = close;
-  }
-
-  return candles;
-}
-
-function renderChart() {
-  if (activeSeries) {
-    chart.removeSeries(activeSeries);
-  }
-
-  const data = generateData();
-  const decimals = market === "forex" ? 5 : 2;
-
-  if (chartType === "candle") {
-    activeSeries = chart.addCandlestickSeries({
-      upColor: "#16a36a",
-      downColor: "#e04b55",
-      borderUpColor: "#16a36a",
-      borderDownColor: "#e04b55",
-      wickUpColor: "#16a36a",
-      wickDownColor: "#e04b55",
-      priceFormat: {
-        type: "price",
-        precision: decimals,
-        minMove: Math.pow(10, -decimals)
+  function initializeChart() {
+    if (!chartContainer ||
+        !window.LightweightCharts) {
+      if (chartContainer) {
+        chartContainer.textContent =
+          "Chart library unavailable. Please refresh the page.";
       }
-    });
+      return;
+    }
 
-    activeSeries.setData(data);
-  } else {
-    activeSeries = chart.addLineSeries({
-      color: "#D6B56D",
-      lineWidth: 2,
-      priceFormat: {
-        type: "price",
-        precision: decimals,
-        minMove: Math.pow(10, -decimals)
+    chart = LightweightCharts.createChart(
+      chartContainer,
+      {
+        width: chartContainer.clientWidth,
+        height: chartContainer.clientHeight || 430,
+
+        layout: {
+          background: {
+            color: "#101116"
+          },
+          textColor: "#999999"
+        },
+
+        grid: {
+          vertLines: {
+            color: "#202127"
+          },
+          horzLines: {
+            color: "#202127"
+          }
+        },
+
+        rightPriceScale: {
+          borderColor: "#34353d"
+        },
+
+        timeScale: {
+          borderColor: "#34353d",
+          timeVisible: true
+        },
+
+        crosshair: {
+          mode: LightweightCharts.CrosshairMode.Normal
+        },
+
+        handleScroll: true,
+        handleScale: true
       }
-    });
-
-    activeSeries.setData(
-      data.map(item => ({
-        time: item.time,
-        value: item.close
-      }))
     );
+
+    renderChart();
   }
 
-  chart.timeScale().fitContent();
+  // GENERATE CLEARLY LABELLED DEMONSTRATION DATA
 
-  const last = data[data.length - 1].close;
-  document.getElementById("price").textContent =
-    last.toFixed(decimals) + " (SIMULATED)";
+  function generateCandles() {
+    const asset = markets[currentMarket][currentAsset];
+    const base = asset.price;
+    const step = intervals[currentInterval];
 
-  document.getElementById("assetName").textContent =
-    assets[market][asset].name + " · " + asset;
-}
+    const now = Math.floor(Date.now() / 1000);
+    const start =
+      Math.floor(now / step) * step - 119 * step;
 
-function updateAssets() {
-  const selector = document.getElementById("asset");
-  selector.innerHTML = "";
+    let previous = base;
+    const result = [];
 
-  Object.keys(assets[market]).forEach(symbol => {
-    const option = document.createElement("option");
-    option.value = symbol;
-    option.textContent =
-      assets[market][symbol].name + " · " + symbol;
-    selector.appendChild(option);
-  });
+    for (let i = 0; i < 120; i++) {
+      const open = previous;
 
-  asset = Object.keys(assets[market])[0];
-  selector.value = asset;
-  renderChart();
-}
+      const change =
+        (Math.random() - 0.49) * base * 0.012;
 
-document.getElementById("marketType").addEventListener("change", event => {
-  market = event.target.value;
-  updateAssets();
-});
+      const close = Math.max(
+        base * 0.1,
+        open + change
+      );
 
-document.getElementById("asset").addEventListener("change", event => {
-  asset = event.target.value;
-  renderChart();
-});
+      const high =
+        Math.max(open, close) +
+        Math.random() * base * 0.004;
 
-document.querySelectorAll(".type-btn").forEach(button => {
-  button.addEventListener("click", () => {
-    chartType = button.dataset.type;
+      const low =
+        Math.min(open, close) -
+        Math.random() * base * 0.004;
 
-    document.querySelectorAll(".type-btn").forEach(item =>
-      item.classList.remove("active")
+      result.push({
+        time: start + i * step,
+        open,
+        high,
+        low,
+        close
+      });
+
+      previous = close;
+    }
+
+    return result;
+  }
+
+  // RENDER CHART
+
+  function renderChart() {
+    if (!chart) return;
+
+    if (series) {
+      chart.removeSeries(series);
+      series = null;
+    }
+
+    candles = generateCandles();
+
+    const asset = markets[currentMarket][currentAsset];
+
+    if (chartType === "candle") {
+      series = chart.addCandlestickSeries({
+        upColor: "#28b982",
+        downColor: "#e45b65",
+        borderUpColor: "#28b982",
+        borderDownColor: "#e45b65",
+        wickUpColor: "#28b982",
+        wickDownColor: "#e45b65",
+        priceFormat: {
+          type: "price",
+          precision: asset.decimals,
+          minMove: Math.pow(10, -asset.decimals)
+        }
+      });
+
+      series.setData(candles);
+
+    } else {
+      series = chart.addLineSeries({
+        color: "#d6b56d",
+        lineWidth: 2,
+        priceFormat: {
+          type: "price",
+          precision: asset.decimals,
+          minMove: Math.pow(10, -asset.decimals)
+        }
+      });
+
+      series.setData(
+        candles.map(item => ({
+          time: item.time,
+          value: item.close
+        }))
+      );
+    }
+
+    chart.timeScale().fitContent();
+
+    updatePriceDisplay();
+  }
+
+  function updatePriceDisplay() {
+    const asset = markets[currentMarket][currentAsset];
+
+    const last = candles[candles.length - 1];
+
+    if ($("#assetName")) {
+      $("#assetName").textContent =
+        asset.name + " · " + currentAsset;
+    }
+
+    if ($("#price")) {
+      $("#price").textContent =
+        last.close.toFixed(asset.decimals) +
+        " · DEMONSTRATION";
+    }
+  }
+
+  // MARKET SELECTOR
+
+  function updateAssetOptions() {
+    const selector = $("#asset");
+
+    if (!selector) return;
+
+    selector.innerHTML = "";
+
+    Object.entries(markets[currentMarket]).forEach(
+      ([symbol, data]) => {
+        const option = document.createElement("option");
+
+        option.value = symbol;
+        option.textContent =
+          data.name + " · " + symbol;
+
+        selector.appendChild(option);
+      }
     );
 
-    button.classList.add("active");
+    currentAsset =
+      Object.keys(markets[currentMarket])[0];
+
+    selector.value = currentAsset;
+
     renderChart();
+  }
+
+  const marketSelector = $("#marketType");
+
+  if (marketSelector) {
+    marketSelector.addEventListener("change", event => {
+      currentMarket = event.target.value;
+      updateAssetOptions();
+    });
+  }
+
+  const assetSelector = $("#asset");
+
+  if (assetSelector) {
+    assetSelector.addEventListener("change", event => {
+      currentAsset = event.target.value;
+      renderChart();
+    });
+  }
+
+  // CHART TYPES
+
+  $$(".type-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      chartType = button.dataset.type;
+
+      $$(".type-btn").forEach(item =>
+        item.classList.remove("active")
+      );
+
+      button.classList.add("active");
+
+      renderChart();
+    });
   });
-});
 
-document.querySelectorAll(".intervals button").forEach(button => {
-  button.addEventListener("click", () => {
-    interval = button.dataset.interval;
+  // TIME INTERVALS
 
-    document.querySelectorAll(".intervals button").forEach(item =>
-      item.classList.remove("active")
-    );
+  $$(".intervals button").forEach(button => {
+    button.addEventListener("click", () => {
+      currentInterval = button.dataset.interval;
 
-    button.classList.add("active");
-    renderChart();
+      $$(".intervals button").forEach(item =>
+        item.classList.remove("active")
+      );
+
+      button.classList.add("active");
+
+      renderChart();
+    });
   });
-});
 
-window.addEventListener("resize", () => {
-  chart.applyOptions({
-    width: chartElement.clientWidth
+  // WATCHLIST SEARCH
+
+  const watchSearch = $("#watchSearch");
+
+  if (watchSearch) {
+    watchSearch.addEventListener("input", () => {
+      const query = watchSearch.value.toLowerCase();
+
+      $$(".watch-row").forEach(row => {
+        row.style.display =
+          row.textContent.toLowerCase().includes(query)
+            ? "grid"
+            : "none";
+      });
+    });
+  }
+
+  // GLOSSARY SEARCH
+
+  const glossarySearch = $("#glossarySearch");
+
+  if (glossarySearch) {
+    glossarySearch.addEventListener("input", () => {
+      const query =
+        glossarySearch.value.toLowerCase();
+
+      $$("#glossaryItems article").forEach(item => {
+        item.style.display =
+          item.textContent.toLowerCase().includes(query)
+            ? ""
+            : "none";
+      });
+    });
+  }
+
+  // LIGHT / DARK THEME
+
+  const themeButton = $("#themeToggle");
+
+  if (themeButton) {
+    themeButton.addEventListener("click", () => {
+      document.body.classList.toggle("light-theme");
+
+      const isLight =
+        document.body.classList.contains("light-theme");
+
+      themeButton.textContent =
+        isLight ? "☀" : "◐";
+    });
+  }
+
+  // SIDEBAR ACTIVE NAVIGATION
+
+  $$(".nav-link").forEach(link => {
+    link.addEventListener("click", () => {
+      $$(".nav-link").forEach(item =>
+        item.classList.remove("active")
+      );
+
+      link.classList.add("active");
+    });
   });
-});
 
-renderChart();
+  // CHART RESIZING
+
+  if (chart && chartContainer) {
+    const resizeObserver = new ResizeObserver(() => {
+      if (!chart) return;
+
+      chart.applyOptions({
+        width: chartContainer.clientWidth,
+        height: chartContainer.clientHeight
+      });
+    });
+
+    resizeObserver.observe(chartContainer);
+  }
+
+  // START PLATFORM
+
+  if (marketSelector) {
+    marketSelector.value = currentMarket;
+  }
+
+  updateAssetOptions();
+  initializeChart();
+
+  console.log(
+    "BLACK AURUM initialized — demonstration environment."
+  );
+});
