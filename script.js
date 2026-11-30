@@ -1,284 +1,354 @@
 
-const TV_BASE = "https://s3.tradingview.com/external-embedding/";
+/* =========================================
+   BLACK AURUM — INTERACTION ENGINE
+   ========================================= */
 
-function loadWidget(containerId, fileName, config) {
-  const container = document.getElementById(containerId);
-  if (!container) return;
+(() => {
+  "use strict";
 
-  container.innerHTML = "";
+  const BA = {
+    version: "2.0",
+    storage: "blackAurum_v2"
+  };
 
-  const widget = document.createElement("script");
-  widget.type = "text/javascript";
-  widget.src = TV_BASE + fileName;
-  widget.async = true;
-  widget.innerHTML = JSON.stringify(config);
+  const $ = (selector, root = document) =>
+    root.querySelector(selector);
 
-  container.appendChild(widget);
-}
+  const $$ = (selector, root = document) =>
+    [...root.querySelectorAll(selector)];
 
-const common = {
-  colorTheme: "dark",
-  isTransparent: true,
-  backgroundColor: "rgba(14,17,22,0)",
-  locale: "pt",
-  width: "100%"
-};
+  function notify(message) {
+    let toast = $("#ba-notification");
 
-// 1. Ticker global
-loadWidget("tickerTape", "embed-widget-ticker-tape.js", {
-  ...common,
-  displayMode: "adaptive",
-  showSymbolLogo: true,
-  symbols: [
-    { proName: "NASDAQ:AAPL", title: "Apple" },
-    { proName: "NASDAQ:MSFT", title: "Microsoft" },
-    { proName: "NASDAQ:NVDA", title: "NVIDIA" },
-    { proName: "NASDAQ:AMZN", title: "Amazon" },
-    { proName: "NASDAQ:GOOGL", title: "Alphabet" },
-    { proName: "NASDAQ:META", title: "Meta" },
-    { proName: "NASDAQ:TSLA", title: "Tesla" },
-    { proName: "NYSE:JPM", title: "JPMorgan" },
-    { proName: "NYSE:V", title: "Visa" },
-    { proName: "NASDAQ:NFLX", title: "Netflix" },
-    { proName: "BINANCE:BTCUSDT", title: "Bitcoin" },
-    { proName: "BINANCE:ETHUSDT", title: "Ethereum" },
-    { proName: "FX:EURUSD", title: "EUR/USD" },
-    { proName: "OANDA:XAUUSD", title: "Gold" }
-  ]
-});
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "ba-notification";
+      toast.setAttribute("role", "status");
 
-// 2. Visão geral dos mercados
-loadWidget("marketOverview", "embed-widget-market-overview.js", {
-  ...common,
-  height: 390,
-  showChart: true,
-  showFloatingTooltip: true,
-  tabs: [
-    {
-      title: "Índices",
-      symbols: [
-        { s: "FOREXCOM:SPXUSD", d: "S&P 500" },
-        { s: "NASDAQ:NDX", d: "Nasdaq 100" },
-        { s: "INDEX:DJI", d: "Dow Jones" },
-        { s: "INDEX:DEU40", d: "DAX 40" },
-        { s: "INDEX:UKX", d: "FTSE 100" },
-        { s: "INDEX:CAC40", d: "CAC 40" },
-        { s: "INDEX:NKY", d: "Nikkei 225" }
-      ]
-    },
-    {
-      title: "Forex",
-      symbols: [
-        { s: "FX:EURUSD", d: "EUR / USD" },
-        { s: "FX:GBPUSD", d: "GBP / USD" },
-        { s: "FX:USDJPY", d: "USD / JPY" },
-        { s: "FX:USDCHF", d: "USD / CHF" },
-        { s: "FX:AUDUSD", d: "AUD / USD" }
-      ]
-    },
-    {
-      title: "Cripto",
-      symbols: [
-        { s: "BINANCE:BTCUSDT", d: "Bitcoin" },
-        { s: "BINANCE:ETHUSDT", d: "Ethereum" },
-        { s: "BINANCE:BNBUSDT", d: "BNB" },
-        { s: "BINANCE:SOLUSDT", d: "Solana" },
-        { s: "BINANCE:XRPUSDT", d: "XRP" }
-      ]
-    },
-    {
-      title: "Matérias-primas",
-      symbols: [
-        { s: "OANDA:XAUUSD", d: "Ouro" },
-        { s: "OANDA:XAGUSD", d: "Prata" },
-        { s: "TVC:USOIL", d: "Petróleo WTI" },
-        { s: "TVC:UKOIL", d: "Petróleo Brent" },
-        { s: "CAPITALCOM:NATURALGAS", d: "Gás natural" }
-      ]
+      Object.assign(toast.style, {
+        position: "fixed",
+        bottom: "22px",
+        right: "22px",
+        zIndex: "99999",
+        padding: "14px 20px",
+        background: "#171b20",
+        color: "#f0d9a3",
+        border: "1px solid #80673c",
+        borderRadius: "8px",
+        opacity: "0",
+        transition: ".25s"
+      });
+
+      document.body.appendChild(toast);
     }
-  ],
-  support_host: "https://www.tradingview.com"
-});
 
-// 3. Gráfico principal interativo
-loadWidget("advancedChart", "embed-widget-advanced-chart.js", {
-  ...common,
-  height: 510,
-  autosize: true,
-  symbol: "NASDAQ:AAPL",
-  interval: "D",
-  timezone: "Europe/Lisbon",
-  style: "1",
-  withdateranges: true,
-  hide_side_toolbar: false,
-  allow_symbol_change: true,
-  save_image: false,
-  calendar: false,
-  details: true,
-  hotlist: true,
-  studies: ["STD;Volume"],
-  support_host: "https://www.tradingview.com"
-});
+    toast.textContent = message;
+    toast.style.opacity = "1";
 
-// 4. Watchlist de empresas e ativos
-loadWidget("marketQuotes", "embed-widget-market-quotes.js", {
-  ...common,
-  height: 540,
-  showSymbolLogo: true,
-  showFloatingTooltip: true,
-  symbolsGroups: [
-    {
-      name: "Tecnologia",
-      symbols: [
-        { name: "NASDAQ:AAPL", displayName: "Apple" },
-        { name: "NASDAQ:MSFT", displayName: "Microsoft" },
-        { name: "NASDAQ:NVDA", displayName: "NVIDIA" },
-        { name: "NASDAQ:GOOGL", displayName: "Alphabet" },
-        { name: "NASDAQ:AMZN", displayName: "Amazon" },
-        { name: "NASDAQ:META", displayName: "Meta" },
-        { name: "NASDAQ:AMD", displayName: "AMD" },
-        { name: "NASDAQ:AVGO", displayName: "Broadcom" },
-        { name: "NASDAQ:ORCL", displayName: "Oracle" },
-        { name: "NASDAQ:NFLX", displayName: "Netflix" }
-      ]
-    },
-    {
-      name: "Finanças e consumo",
-      symbols: [
-        { name: "NYSE:JPM", displayName: "JPMorgan" },
-        { name: "NYSE:V", displayName: "Visa" },
-        { name: "NYSE:MA", displayName: "Mastercard" },
-        { name: "NYSE:KO", displayName: "Coca-Cola" },
-        { name: "NYSE:MCD", displayName: "McDonald's" },
-        { name: "NYSE:WMT", displayName: "Walmart" },
-        { name: "NYSE:BRK.B", displayName: "Berkshire Hathaway" }
-      ]
-    },
-    {
-      name: "Criptomoedas",
-      symbols: [
-        { name: "BINANCE:BTCUSDT", displayName: "Bitcoin" },
-        { name: "BINANCE:ETHUSDT", displayName: "Ethereum" },
-        { name: "BINANCE:SOLUSDT", displayName: "Solana" },
-        { name: "BINANCE:XRPUSDT", displayName: "XRP" },
-        { name: "BINANCE:BNBUSDT", displayName: "BNB" }
-      ]
+    clearTimeout(toast.timer);
+
+    toast.timer = setTimeout(() => {
+      toast.style.opacity = "0";
+    }, 2600);
+  }
+
+  function loadData() {
+    try {
+      return JSON.parse(
+        localStorage.getItem(BA.storage) || "{}"
+      );
+    } catch {
+      return {};
     }
-  ]
-});
+  }
 
-// 5. Mapa de ações
-loadWidget("stockHeatmap", "embed-widget-stock-heatmap.js", {
-  ...common,
-  exchanges: [],
-  dataSource: "SPX500",
-  grouping: "sector",
-  blockSize: "market_cap_basic",
-  blockColor: "change",
-  locale: "pt",
-  symbolUrl: "",
-  hasTopBar: true,
-  isZoomEnabled: true,
-  hasSymbolTooltip: true,
-  width: "100%",
-  height: 510
-});
+  function saveData(data) {
+    try {
+      localStorage.setItem(
+        BA.storage,
+        JSON.stringify(data)
+      );
+      return true;
+    } catch {
+      notify("Não foi possível guardar os dados.");
+      return false;
+    }
+  }
 
-// 6. Calendário económico
-loadWidget("economicCalendar", "embed-widget-events.js", {
-  colorTheme: "dark",
-  isTransparent: true,
-  width: "100%",
-  height: 480,
-  locale: "pt",
-  importanceFilter: "-1,0,1",
-  countryFilter: "us,eu,gb,de,fr,cn,jp,ca,au,ch",
-  timeZone: "Europe/Lisbon"
-});
+  // SEARCH
 
-// 7. Notícias de mercado
-loadWidget("marketNews", "embed-widget-timeline.js", {
-  colorTheme: "dark",
-  isTransparent: true,
-  displayMode: "regular",
-  width: "100%",
-  height: 470,
-  feedMode: "market",
-  market: "stock",
-  isTransparent: true,
-  locale: "pt"
-});
+  function initializeSearch() {
+    const inputs = $$(
+      'input[type="search"], .search, .search-box'
+    );
 
-// Relógio e data
-function updateClock() {
-  const now = new Date();
-  const clock = document.getElementById("clock");
-  const date = document.getElementById("dateText");
+    inputs.forEach(input => {
+      input.addEventListener("input", () => {
+        const query = normalize(input.value);
 
-  if (clock) {
-    clock.textContent = now.toLocaleTimeString("pt-PT", {
-      timeZone: "Europe/Lisbon",
-      hour12: false
+        const scope =
+          input.closest("section") ||
+          input.parentElement.parentElement ||
+          document;
+
+        const cards = $$(
+          ".company, .card, .company-card",
+          scope
+        );
+
+        cards.forEach(card => {
+          card.hidden =
+            !normalize(card.textContent).includes(query);
+        });
+      });
     });
   }
 
-  if (date) {
-    date.textContent = now.toLocaleDateString("pt-PT", {
-      timeZone: "Europe/Lisbon",
-      day: "2-digit",
-      month: "long",
-      year: "numeric"
+  function normalize(value) {
+    return String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+  }
+
+  // WATCHLIST
+
+  function getWatchlist() {
+    return loadData().watchlist || [];
+  }
+
+  function renderWatchlist() {
+    const container = $("#watchlist");
+
+    if (!container) return;
+
+    container.replaceChildren();
+
+    getWatchlist().forEach(symbol => {
+      const row = document.createElement("div");
+      row.className = "ba-watch-row";
+
+      const name = document.createElement("strong");
+      name.textContent = symbol;
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Remover";
+
+      button.addEventListener("click", () => {
+        const data = loadData();
+
+        data.watchlist = getWatchlist().filter(
+          item => item !== symbol
+        );
+
+        saveData(data);
+        renderWatchlist();
+        notify("Ativo removido.");
+      });
+
+      row.append(name, button);
+      container.appendChild(row);
     });
   }
-}
 
-updateClock();
-setInterval(updateClock, 1000);
+  function addToWatchlist(symbol) {
+    symbol = String(symbol || "")
+      .trim()
+      .toUpperCase();
 
-// Menu mobile
-const menuButton = document.getElementById("menuButton");
-const sidebar = document.getElementById("sidebar");
+    if (!/^[A-Z0-9.^-]{1,20}$/.test(symbol)) {
+      notify("Símbolo inválido.");
+      return;
+    }
 
-if (menuButton && sidebar) {
-  menuButton.addEventListener("click", () => {
-    sidebar.classList.toggle("open");
-  });
+    const data = loadData();
+    data.watchlist = data.watchlist || [];
 
-  sidebar.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => sidebar.classList.remove("open"));
-  });
-}
+    if (data.watchlist.includes(symbol)) {
+      notify("Ativo já adicionado.");
+      return;
+    }
 
-// Navegação ativa
-const navLinks = document.querySelectorAll(".nav-link");
+    if (data.watchlist.length >= 30) {
+      notify("Limite de 30 ativos atingido.");
+      return;
+    }
 
-navLinks.forEach(link => {
-  link.addEventListener("click", () => {
-    navLinks.forEach(item => item.classList.remove("active"));
-    link.classList.add("active");
-  });
-});
+    data.watchlist.push(symbol);
 
-// Alternar tema
-const themeButton = document.getElementById("themeButton");
+    if (saveData(data)) {
+      renderWatchlist();
+      notify("Ativo adicionado.");
+    }
+  }
 
-if (themeButton) {
-  themeButton.addEventListener("click", () => {
-    document.body.classList.toggle("light-mode");
-  });
-}
+  // PORTFOLIO SIMULATOR
 
-// Pesquisa no glossário
-const glossarySearch = document.getElementById("glossarySearch");
-const glossaryItems = document.querySelectorAll(".glossary-item");
+  function simulatePortfolio(capital, percentage) {
+    capital = Number(capital);
+    percentage = Number(percentage);
 
-if (glossarySearch) {
-  glossarySearch.addEventListener("input", () => {
-    const term = glossarySearch.value.trim().toLocaleLowerCase("pt");
+    if (
+      !Number.isFinite(capital) ||
+      !Number.isFinite(percentage) ||
+      capital < 0 ||
+      Math.abs(percentage) > 10000
+    ) {
+      notify("Valores inválidos.");
+      return null;
+    }
 
-    glossaryItems.forEach(item => {
-      const content = item.textContent.toLocaleLowerCase("pt");
-      item.style.display = content.includes(term) ? "" : "none";
+    return {
+      initial: capital,
+      change: capital * percentage / 100,
+      final: capital * (1 + percentage / 100)
+    };
+  }
+
+  function initializeSimulator() {
+    const button = $("#simulatePortfolio");
+    if (!button) return;
+
+    button.addEventListener("click", () => {
+      const result = simulatePortfolio(
+        $("#portfolioCapital")?.value,
+        $("#portfolioChange")?.value
+      );
+
+      if (!result) return;
+
+      const output = $("#portfolioResult");
+      if (!output) return;
+
+      output.textContent =
+        "Capital inicial: " +
+        result.initial.toFixed(2) +
+        " € | Variação: " +
+        result.change.toFixed(2) +
+        " € | Total: " +
+        result.final.toFixed(2) + " €";
     });
-  });
-}
+  }
+
+  // NAVIGATION
+
+  function initializeNavigation() {
+    $$(".nav a, .sidebar a").forEach(link => {
+      link.addEventListener("click", () => {
+        $$(".nav a, .sidebar a").forEach(item => {
+          item.classList.remove("active");
+        });
+
+        link.classList.add("active");
+      });
+    });
+  }
+
+  // MOBILE MENU
+
+  function initializeMobileMenu() {
+    const toggle = $("#menuToggle");
+    const sidebar = $(".sidebar");
+
+    if (!toggle || !sidebar) return;
+
+    toggle.addEventListener("click", () => {
+      sidebar.classList.toggle("mobile-open");
+
+      toggle.setAttribute(
+        "aria-expanded",
+        sidebar.classList.contains("mobile-open")
+      );
+    });
+  }
+
+  // THEME-SAFE BUTTON FEEDBACK
+
+  function initializeButtons() {
+    $$("[data-notice]").forEach(button => {
+      button.addEventListener("click", () => {
+        notify(button.dataset.notice);
+      });
+    });
+  }
+
+  // KEYBOARD SUPPORT
+
+  function initializeKeyboard() {
+    document.addEventListener("keydown", event => {
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === "k"
+      ) {
+        const search = $(
+          'input[type="search"], .search'
+        );
+
+        if (search) {
+          event.preventDefault();
+          search.focus();
+        }
+      }
+
+      if (event.key === "Escape") {
+        $(".sidebar.mobile-open")?.classList.remove(
+          "mobile-open"
+        );
+      }
+    });
+  }
+
+  // MARKET DATA STATUS
+
+  function initializeMarketStatus() {
+    const status = $("#marketStatus");
+
+    if (!status) return;
+
+    status.textContent =
+      "Dados de mercado dependem de uma fonte externa.";
+
+    status.setAttribute("title",
+      "Não existem cotações reais sem integração com uma API."
+    );
+  }
+
+  // INITIALIZATION
+
+  function initialize() {
+    initializeSearch();
+    initializeNavigation();
+    initializeMobileMenu();
+    initializeSimulator();
+    initializeButtons();
+    initializeKeyboard();
+    initializeMarketStatus();
+    renderWatchlist();
+
+    console.info(
+      "BLACK AURUM v" + BA.version + " initialized."
+    );
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initialize
+    );
+  } else {
+    initialize();
+  }
+
+  // Public interface
+
+  window.BlackAurum = {
+    notify,
+    addToWatchlist,
+    renderWatchlist,
+    simulatePortfolio,
+    version: BA.version
+  };
+
+})();
