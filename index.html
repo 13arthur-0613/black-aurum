@@ -1,345 +1,243 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-PT">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090a0d">
-<meta name="description" content="BLACK AURUM — Financial education, market information and technology.">
-<title>BLACK AURUM | Financial Intelligence</title>
-<link rel="stylesheet" href="style.css">
-<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
-<script src="script.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08090c">
+  <meta name="description" content="BLACK AURUM — plataforma de educação financeira, mercados globais e análise económica.">
+  <title>BLACK AURUM | Global Financial Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview">
+        <span class="brand-mark">◆</span>
+        <span class="brand-name">BLACK <b>AURUM</b><small>GLOBAL FINANCIAL INTELLIGENCE</small></span>
+      </a>
 
-<header class="topbar">
-  <a class="brand" href="#overview">
-    <strong>BLACK <span>AURUM</span></strong>
-    <small>INVESTMENT · FINANCE · TECHNOLOGY</small>
-  </a>
-  <div class="top-right">
-    <span class="demo-label">EDUCATIONAL PLATFORM</span>
-    <button id="themeToggle" class="icon-btn" aria-label="Change theme">◐</button>
-    <div class="avatar">BA</div>
+      <div class="side-label">PLATAFORMA</div>
+      <nav class="side-nav">
+        <a class="nav-link active" href="#overview"><span>◈</span> Visão geral</a>
+        <a class="nav-link" href="#markets"><span>▥</span> Mercados globais</a>
+        <a class="nav-link" href="#charts"><span>⌁</span> Gráficos</a>
+        <a class="nav-link" href="#companies"><span>▦</span> Empresas</a>
+        <a class="nav-link" href="#watchlist"><span>☆</span> Watchlist</a>
+        <a class="nav-link" href="#portfolio"><span>◫</span> Portefólio virtual</a>
+      </nav>
+
+      <div class="side-label">INTELIGÊNCIA</div>
+      <nav class="side-nav">
+        <a class="nav-link" href="#economy"><span>◎</span> Economia</a>
+        <a class="nav-link" href="#calendar"><span>▣</span> Calendário económico</a>
+        <a class="nav-link" href="#news"><span>▤</span> Notícias</a>
+        <a class="nav-link" href="#academy"><span>⌂</span> Aurum Academy</a>
+        <a class="nav-link" href="#glossary"><span>≡</span> Glossário</a>
+        <a class="nav-link" href="#aurum-ai"><span>✧</span> Aurum AI</a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-status"><i></i> SISTEMA ONLINE</div>
+        <div class="sidebar-version">BLACK AURUM · V1.0</div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="Abrir menu">☰</button>
+        <div class="breadcrumb">PLATAFORMA <span>/</span> <b>VISÃO GERAL</b></div>
+        <div class="topbar-right">
+          <span class="market-status"><i></i> DADOS DE MERCADO</span>
+          <span class="clock" id="clock">--:--:--</span>
+          <button class="icon-button" id="themeButton" aria-label="Alternar tema">◐</button>
+        </div>
+      </header>
+
+      <section class="welcome-row">
+        <div>
+          <div class="eyebrow">MONITORIZAÇÃO GLOBAL · 01</div>
+          <h1>Global <span>Market Intelligence.</span></h1>
+          <p class="muted">Uma visão abrangente dos mercados, empresas e indicadores económicos.</p>
+        </div>
+        <div class="date-panel">
+          <span>HORA LOCAL</span>
+          <strong id="dateText">A carregar...</strong>
+          <small>PAINEL INFORMATIVO</small>
+        </div>
+      </section>
+
+      <section class="ticker-section">
+        <div class="section-kicker">GLOBAL MARKET TICKER</div>
+        <div class="widget-frame ticker-frame"><div id="tickerTape"></div></div>
+      </section>
+
+      <section class="metric-grid">
+        <article class="metric-card">
+          <span class="metric-label">MERCADOS ACOMPANHADOS</span>
+          <strong>GLOBAL</strong>
+          <small>Ações · Índices · Forex · Cripto</small>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">COBERTURA DE EMPRESAS</span>
+          <strong>WORLDWIDE</strong>
+          <small>Empresas e setores internacionais</small>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">ANÁLISE DE MERCADO</span>
+          <strong>24 / 7</strong>
+          <small>Conteúdo e acompanhamento educativo</small>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">MODO DA PLATAFORMA</span>
+          <strong>EDUCACIONAL</strong>
+          <small>Sem execução de transações reais</small>
+        </article>
+      </section>
+
+      <section class="content-section" id="markets">
+        <div class="section-heading">
+          <div><div class="eyebrow">01 / GLOBAL OVERVIEW</div><h2>Mercados globais</h2></div>
+          <span class="section-note">ÍNDICES · FOREX · MATÉRIAS-PRIMAS</span>
+        </div>
+        <div class="widget-frame market-overview-frame"><div id="marketOverview"></div></div>
+      </section>
+
+      <section class="content-section" id="charts">
+        <div class="section-heading">
+          <div><div class="eyebrow">02 / MARKET ANALYSIS</div><h2>Terminal de gráficos</h2></div>
+          <span class="section-note">GRÁFICOS INTERATIVOS</span>
+        </div>
+        <div class="chart-toolbar">
+          <span class="chart-symbol">NASDAQ: AAPL <small>APPLE INC.</small></span>
+          <span class="live-label"><i></i> DADOS DO FORNECEDOR</span>
+        </div>
+        <div class="widget-frame main-chart"><div id="advancedChart"></div></div>
+      </section>
+
+      <section class="content-section" id="companies">
+        <div class="section-heading">
+          <div><div class="eyebrow">03 / EQUITY RESEARCH</div><h2>Empresas em destaque</h2></div>
+          <span class="section-note">EMPRESAS INTERNACIONAIS</span>
+        </div>
+        <p class="section-description">Acompanha algumas das empresas mais conhecidas de diferentes setores e regiões.</p>
+        <div class="company-grid">
+          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-AAPL/" target="_blank" rel="noopener"><b>AAPL</b><span>Apple</span><small>Tecnologia · EUA</small></a>
+          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-MSFT/" target="_blank" rel="noopener"><b>MSFT</b><span>Microsoft</span><small>Tecnologia · EUA</small></a>
+          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-NVDA/" target="_blank" rel="noopener"><b>NVDA</b><span>NVIDIA</span><small>Semicondutores · EUA</small></a>
+          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-AMZN/" target="_blank" rel="noopener"><b>AMZN</b><span>Amazon</span><small>Comércio · EUA</small></a>
+          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-GOOGL/" target="_blank" rel="noopener"><b>GOOGL</b><span>Alphabet</span><small>Comunicação · EUA</small></a>
+          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-META/" target="_blank" rel="noopener"><b>META</b><span>Meta Platforms</span><small>Comunicação · EUA</small></a>
+          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-TSLA/" target="_blank" rel="noopener"><b>TSLA</b><span>Tesla</span><small>Automóvel · EUA</small></a>
+          <a class="company-card" href="https://www.tradingview.com/symbols/NYSE-BRK.B/" target="_blank" rel="noopener"><b>BRK.B</b><span>Berkshire Hathaway</span><small>Financeiro · EUA</small></a>
+          <a class="company-card" href="https://www.tradingview.com/symbols/NYSE-JPM/" target="_blank" rel="noopener"><b>JPM</b><span>JPMorgan Chase</span><small>Banca · EUA</small></a>
+          <a class="company-card" href="https://www.tradingview.com/symbols/NYSE-V/" target="_blank" rel="noopener"><b>V</b><span>Visa</span><small>Pagamentos · EUA</small></a>
+          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-NFLX/" target="_blank" rel="noopener"><b>NFLX</b><span>Netflix</span><small>Entretenimento · EUA</small></a>
+          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-AVGO/" target="_blank" rel="noopener"><b>AVGO</b><span>Broadcom</span><small>Semicondutores · EUA</small></a>
+          <a class="company-card" href="https://www.tradingview.com/symbols/NASDAQ-AMD/" target="_blank" rel="noopener"><b>AMD</b><span>AMD</span><small>Semicondutores · EUA</small></a>
+          <a class="company-card" href="https://www.tradingview.com/symbols/NYSE-KO/" target="_blank" rel="noopener"><b>KO</b><span>Coca-Cola</span><small>Bens de consumo · EUA</small></a>
+          <a class="company-card" href="https://www.tradingview.com/symbols/NYSE-MCD/" target="_blank" rel="noopener"><b>MCD</b><span>McDonald's</span><small>Restauração · EUA</small></a>
+          <a class="company-card" href="https://www.tradingview.com/symbols/NYSE-ORCL/" target="_blank" rel="noopener"><b>ORCL</b><span>Oracle</span><small>Tecnologia · EUA</small></a>
+        </div>
+      </section>
+
+      <section class="content-section" id="watchlist">
+        <div class="section-heading">
+          <div><div class="eyebrow">04 / PERSONAL MONITOR</div><h2>Watchlist global</h2></div>
+          <span class="section-note">LISTA DE ACOMPANHAMENTO</span>
+        </div>
+        <div class="widget-frame"><div id="marketQuotes"></div></div>
+      </section>
+
+      <section class="content-section" id="portfolio">
+        <div class="section-heading">
+          <div><div class="eyebrow">05 / VIRTUAL EXPERIENCE</div><h2>Portefólio virtual</h2></div>
+          <span class="section-note">SIMULAÇÃO EDUCATIVA</span>
+        </div>
+        <div class="info-panel">
+          <div class="info-icon">◫</div>
+          <div><h3>Aprende a acompanhar um portefólio</h3><p>Esta área é reservada a exercícios educativos com valores fictícios. Não representa dinheiro real, não executa ordens e não está ligada a corretoras.</p></div>
+          <span class="tag">MODO DEMONSTRAÇÃO</span>
+        </div>
+      </section>
+
+      <section class="content-section" id="economy">
+        <div class="section-heading">
+          <div><div class="eyebrow">06 / MACROECONOMICS</div><h2>Mapa de ações globais</h2></div>
+          <span class="section-note">VISÃO POR EMPRESA E SETOR</span>
+        </div>
+        <div class="widget-frame heatmap-frame"><div id="stockHeatmap"></div></div>
+      </section>
+
+      <section class="content-section" id="calendar">
+        <div class="section-heading">
+          <div><div class="eyebrow">07 / ECONOMIC EVENTS</div><h2>Calendário económico</h2></div>
+          <span class="section-note">EVENTOS E INDICADORES</span>
+        </div>
+        <div class="widget-frame calendar-frame"><div id="economicCalendar"></div></div>
+      </section>
+
+      <section class="content-section" id="news">
+        <div class="section-heading">
+          <div><div class="eyebrow">08 / FINANCIAL MEDIA</div><h2>Notícias e contexto de mercado</h2></div>
+          <span class="section-note">NOTÍCIAS EXTERNAS</span>
+        </div>
+        <div class="widget-frame news-frame"><div id="marketNews"></div></div>
+      </section>
+
+      <section class="content-section" id="academy">
+        <div class="section-heading">
+          <div><div class="eyebrow">09 / KNOWLEDGE</div><h2>Aurum Academy</h2></div>
+          <span class="section-note">APRENDIZAGEM FINANCEIRA</span>
+        </div>
+        <div class="learning-grid">
+          <article class="learning-card"><span>01</span><h3>Fundamentos dos mercados</h3><p>Aprende o que são ações, índices, obrigações e mercados financeiros.</p></article>
+          <article class="learning-card"><span>02</span><h3>Leitura de gráficos</h3><p>Conhece velas, tendências, volumes e intervalos temporais.</p></article>
+          <article class="learning-card"><span>03</span><h3>Economia global</h3><p>Descobre inflação, taxas de juro, bancos centrais e PIB.</p></article>
+          <article class="learning-card"><span>04</span><h3>Gestão de risco</h3><p>Estuda incerteza, diversificação e decisões responsáveis.</p></article>
+        </div>
+      </section>
+
+      <section class="content-section" id="glossary">
+        <div class="section-heading">
+          <div><div class="eyebrow">10 / FINANCIAL DICTIONARY</div><h2>Glossário financeiro</h2></div>
+          <span class="section-note">CONCEITOS ESSENCIAIS</span>
+        </div>
+        <input class="search-input" id="glossarySearch" type="search" placeholder="Pesquisar um conceito...">
+        <div class="glossary-grid" id="glossaryList">
+          <article class="glossary-item"><b>Ação</b><p>Uma unidade que representa uma participação no capital de uma empresa.</p></article>
+          <article class="glossary-item"><b>Índice</b><p>Uma medida que acompanha o desempenho de um conjunto de ativos.</p></article>
+          <article class="glossary-item"><b>Volatilidade</b><p>Uma medida da intensidade das variações de preço ao longo do tempo.</p></article>
+          <article class="glossary-item"><b>Inflação</b><p>Subida generalizada dos preços de bens e serviços numa economia.</p></article>
+          <article class="glossary-item"><b>Liquidez</b><p>Facilidade com que um ativo pode ser convertido em dinheiro.</p></article>
+          <article class="glossary-item"><b>Diversificação</b><p>Distribuição de exposição por diferentes ativos ou setores.</p></article>
+          <article class="glossary-item"><b>Capitalização bolsista</b><p>Valor de mercado de uma empresa cotada, calculado através do preço das ações e do número de ações.</p></article>
+          <article class="glossary-item"><b>Taxa de juro</b><p>O custo de pedir dinheiro emprestado ou a remuneração de uma poupança.</p></article>
+        </div>
+      </section>
+
+      <section class="content-section" id="aurum-ai">
+        <div class="section-heading">
+          <div><div class="eyebrow">11 / INTELLIGENCE LAB</div><h2>Aurum AI</h2></div>
+          <span class="section-note">CENTRO DE APRENDIZAGEM</span>
+        </div>
+        <div class="ai-panel">
+          <div class="ai-symbol">✧</div>
+          <div><div class="eyebrow">AURUM INTELLIGENCE</div><h3>Compreende os mercados. Aprende a fazer melhores perguntas.</h3><p>Explora conceitos financeiros, interpreta indicadores e aprende a distinguir informação, opinião e especulação. Esta área é educativa e não fornece recomendações personalizadas de investimento.</p></div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-brand">BLACK <b>AURUM</b></div>
+        <p>Plataforma independente de educação financeira e informação de mercado.</p>
+        <p class="disclaimer">Os dados podem ter atrasos consoante o mercado e o fornecedor. Conteúdo exclusivamente educativo. Não constitui aconselhamento financeiro nem permite executar transações.</p>
+        <div class="footer-bottom"><span>© 2026 BLACK AURUM</span><span>MARKET INTELLIGENCE · EDUCATION · RESEARCH</span></div>
+      </footer>
+    </main>
   </div>
-</header>
-
-<div class="app-layout">
-
-<aside class="sidebar">
-  <p class="nav-title">WORKSPACE</p>
-  <a class="nav-link active" href="#overview">◈ Overview</a>
-  <a class="nav-link" href="#markets">⌁ Global Markets</a>
-  <a class="nav-link" href="#terminal">▥ Market Charts</a>
-  <a class="nav-link" href="#watchlist">◉ Watchlist</a>
-  <a class="nav-link" href="#portfolio">▤ Portfolio</a>
-
-  <p class="nav-title">INTELLIGENCE</p>
-  <a class="nav-link" href="#economy">⌂ Economy</a>
-  <a class="nav-link" href="#calendar">▦ Economic Calendar</a>
-  <a class="nav-link" href="#news">▤ Financial News</a>
-
-  <p class="nav-title">LEARNING</p>
-  <a class="nav-link" href="#academy">▣ Financial Academy</a>
-  <a class="nav-link" href="#glossary">▧ Financial Glossary</a>
-  <a class="nav-link" href="#aurum-ai">✧ Aurum AI</a>
-
-  <div class="sidebar-bottom">
-    <strong>BLACK AURUM</strong>
-    <small>Knowledge is an asset.</small>
-    <small>Version 1.0</small>
-  </div>
-</aside>
-
-<main class="main-content">
-
-<section id="overview" class="hero">
-  <div>
-    <p class="eyebrow">FINANCIAL INTELLIGENCE</p>
-    <h1>Think beyond<br><span>the markets.</span></h1>
-    <p class="hero-description">
-      Discover financial markets, understand economics
-      and develop your financial knowledge.
-    </p>
-  </div>
-  <div class="hero-mark">BA</div>
-</section>
-
-<section class="notice-banner">
-  <strong>EDUCATIONAL ENVIRONMENT</strong>
-  <span>Demonstration data is not a real-time market quotation.</span>
-</section>
-
-<section class="stats-grid">
-  <article class="stat-card">
-    <span>Platform Coverage</span>
-    <strong>Global</strong>
-    <small>International markets</small>
-  </article>
-  <article class="stat-card">
-    <span>Market Categories</span>
-    <strong>03</strong>
-    <small>Stocks · Crypto · Forex</small>
-  </article>
-  <article class="stat-card">
-    <span>Learning Resources</span>
-    <strong>Academy</strong>
-    <small>Financial education</small>
-  </article>
-  <article class="stat-card">
-    <span>Platform Status</span>
-    <strong class="gold">Development</strong>
-    <small>Version 1.0</small>
-  </article>
-</section>
-
-<section id="markets" class="section-block">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">WORLDWIDE COVERAGE</p>
-      <h2>Global Markets</h2>
-    </div>
-    <span class="tag">MARKET OVERVIEW</span>
-  </div>
-
-  <div class="market-grid">
-    <article class="market-card">
-      <span>01 / EQUITIES</span>
-      <h3>Stock Markets</h3>
-      <p>Explore companies, shares and international stock exchanges.</p>
-      <a href="#terminal">Explore charts →</a>
-    </article>
-    <article class="market-card">
-      <span>02 / DIGITAL ASSETS</span>
-      <h3>Cryptocurrencies</h3>
-      <p>Learn about blockchain technology and digital assets.</p>
-      <a href="#terminal">Explore charts →</a>
-    </article>
-    <article class="market-card">
-      <span>03 / CURRENCIES</span>
-      <h3>Forex</h3>
-      <p>Understand currency pairs and the international exchange market.</p>
-      <a href="#terminal">Explore charts →</a>
-    </article>
-    <article class="market-card">
-      <span>04 / COMMODITIES</span>
-      <h3>Commodities</h3>
-      <p>Discover gold, silver, oil and other global resources.</p>
-      <a href="#economy">Learn more →</a>
-    </article>
-    <article class="market-card">
-      <span>05 / BENCHMARKS</span>
-      <h3>Global Indices</h3>
-      <p>Discover major international market indices.</p>
-      <a href="#economy">Learn more →</a>
-    </article>
-    <article class="market-card">
-      <span>06 / ECONOMICS</span>
-      <h3>Economic Indicators</h3>
-      <p>Understand inflation, interest rates and economic growth.</p>
-      <a href="#economy">Learn more →</a>
-    </article>
-  </div>
-</section>
-
-<section id="terminal" class="section-block panel">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">INTERACTIVE ANALYSIS</p>
-      <h2>Market Terminal</h2>
-    </div>
-    <span class="tag">DEMO DATA</span>
-  </div>
-
-  <div class="chart-toolbar">
-    <select id="marketType" aria-label="Market category">
-      <option value="stocks">Stocks</option>
-      <option value="crypto">Crypto</option>
-      <option value="forex">Forex</option>
-    </select>
-    <select id="asset" aria-label="Select asset">
-      <option value="AAPL">Apple</option>
-      <option value="NVDA">NVIDIA</option>
-      <option value="MSFT">Microsoft</option>
-    </select>
-    <button class="type-btn active" data-type="candle">Candlesticks</button>
-    <button class="type-btn" data-type="line">Line</button>
-  </div>
-
-  <div class="chart-summary">
-    <div>
-      <h3 id="assetName">Apple · AAPL</h3>
-      <span id="price">Demonstration data</span>
-    </div>
-    <span class="tag">ILLUSTRATIVE</span>
-  </div>
-
-  <div class="intervals">
-    <button data-interval="1m">1m</button>
-    <button data-interval="5m">5m</button>
-    <button data-interval="15m">15m</button>
-    <button data-interval="30m">30m</button>
-    <button data-interval="1h" class="active">1H</button>
-    <button data-interval="4h">4H</button>
-    <button data-interval="1d">1D</button>
-    <button data-interval="1w">1W</button>
-  </div>
-
-  <div id="chart" role="img" aria-label="Illustrative financial chart"></div>
-  <p class="chart-disclaimer">
-    Illustrative demonstration prices. Not live quotations.
-  </p>
-</section>
-
-<section id="watchlist" class="section-block panel">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">PERSONAL TRACKING</p>
-      <h2>Market Watchlist</h2>
-    </div>
-  </div>
-  <div class="watchlist-tools">
-    <input id="watchSearch" type="search" placeholder="Search an asset..." aria-label="Search assets">
-  </div>
-  <div class="watchlist-table">
-    <div class="table-head">
-      <span>Asset</span><span>Symbol</span><span>Category</span>
-    </div>
-    <div id="watchlistItems">
-      <div class="watch-row"><span>Apple</span><strong>AAPL</strong><span>Stocks</span></div>
-      <div class="watch-row"><span>NVIDIA</span><strong>NVDA</strong><span>Stocks</span></div>
-      <div class="watch-row"><span>Bitcoin</span><strong>BTC</strong><span>Crypto</span></div>
-      <div class="watch-row"><span>Ethereum</span><strong>ETH</strong><span>Crypto</span></div>
-      <div class="watch-row"><span>EUR / USD</span><strong>EURUSD</strong><span>Forex</span></div>
-    </div>
-  </div>
-</section>
-
-<section id="portfolio" class="section-block panel">
-  <p class="eyebrow">FINANCIAL ORGANIZATION</p>
-  <h2>Educational Portfolio</h2>
-  <div class="portfolio-intro">
-    <strong>Virtual portfolio</strong>
-    <span>Illustrative balance: €25,000</span>
-  </div>
-  <p class="muted">
-    A future learning module for understanding portfolio allocation,
-    diversification and performance calculations.
-  </p>
-</section>
-
-<section id="economy" class="section-block">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">MACROECONOMIC KNOWLEDGE</p>
-      <h2>Economy & Research</h2>
-    </div>
-  </div>
-  <div class="content-grid">
-    <article class="feature-card">
-      <span>ECONOMIC INDICATORS</span>
-      <h3>Understand the economy</h3>
-      <p>Explore inflation, GDP, employment and interest rates.</p>
-    </article>
-    <article class="feature-card">
-      <span>GLOBAL ECONOMY</span>
-      <h3>International markets</h3>
-      <p>Learn how countries and economies interact.</p>
-    </article>
-  </div>
-</section>
-
-<section id="calendar" class="section-block panel">
-  <p class="eyebrow">EVENTS & INFORMATION</p>
-  <h2>Economic Calendar</h2>
-  <p class="muted">
-    A dedicated space for economic announcements and educational
-    explanations of their significance.
-  </p>
-</section>
-
-<section id="news" class="section-block panel">
-  <p class="eyebrow">FINANCIAL INFORMATION</p>
-  <h2>Financial News</h2>
-  <p class="muted">
-    A future news section with source attribution, publication dates
-    and financial education context.
-  </p>
-</section>
-
-<section id="academy" class="section-block">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">KNOWLEDGE & DEVELOPMENT</p>
-      <h2>Financial Academy</h2>
-    </div>
-  </div>
-  <div class="academy-grid">
-    <article class="feature-card">
-      <span>COURSE 01</span>
-      <h3>Financial Literacy</h3>
-      <p>Saving, budgeting and financial planning.</p>
-    </article>
-    <article class="feature-card">
-      <span>COURSE 02</span>
-      <h3>Economics</h3>
-      <p>Supply, demand, inflation and economic growth.</p>
-    </article>
-    <article class="feature-card">
-      <span>COURSE 03</span>
-      <h3>Market Fundamentals</h3>
-      <p>Learn how financial markets work.</p>
-    </article>
-    <article class="feature-card">
-      <span>COURSE 04</span>
-      <h3>Technology</h3>
-      <p>Discover AI, blockchain and financial innovation.</p>
-    </article>
-  </div>
-</section>
-
-<section id="glossary" class="section-block panel">
-  <p class="eyebrow">LEARN THE LANGUAGE</p>
-  <h2>Financial Glossary</h2>
-  <input id="glossarySearch" type="search" placeholder="Search a financial concept..." aria-label="Search glossary">
-  <div id="glossaryItems" class="glossary-grid">
-    <article><strong>Inflation</strong><p>A general increase in prices over time.</p></article>
-    <article><strong>Liquidity</strong><p>How easily an asset can be converted into cash.</p></article>
-    <article><strong>Diversification</strong><p>Spreading exposure across different assets.</p></article>
-    <article><strong>Interest Rate</strong><p>The cost of borrowing or the return on lending.</p></article>
-    <article><strong>Volatility</strong><p>The degree to which prices fluctuate.</p></article>
-    <article><strong>Market Index</strong><p>A measure tracking a group of securities.</p></article>
-  </div>
-</section>
-
-<section id="aurum-ai" class="section-block ai-panel">
-  <p class="eyebrow">ARTIFICIAL INTELLIGENCE</p>
-  <h2>Meet Aurum AI.</h2>
-  <p>
-    An educational assistant concept designed to explain financial
-    concepts, economic indicators and chart terminology.
-  </p>
-  <span class="tag">COMING IN A FUTURE UPDATE</span>
-</section>
-
-<section id="settings" class="section-block panel">
-  <p class="eyebrow">PLATFORM</p>
-  <h2>Settings & Information</h2>
-  <p class="muted">
-    BLACK AURUM is an educational project. Demonstration figures
-    are not real market prices, financial recommendations or
-    investment services.
-  </p>
-</section>
-
-<footer class="footer">
-  <strong>BLACK AURUM</strong>
-  <p>INVESTMENT · FINANCE · TECHNOLOGY</p>
-  <small>Educational platform · Demonstration environment · 2026</small>
-</footer>
-
-</main>
-</div>
 </body>
 </html>
