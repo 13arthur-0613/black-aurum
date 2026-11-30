@@ -1,396 +1,284 @@
 
-document.addEventListener("DOMContentLoaded", () => {
-  const $ = (selector) => document.querySelector(selector);
-  const $$ = (selector) => document.querySelectorAll(selector);
-
-  // MARKET DATA — DEMONSTRATION ONLY
-
-  const markets = {
-    stocks: {
-      AAPL: { name: "Apple", price: 230, decimals: 2 },
-      NVDA: { name: "NVIDIA", price: 145, decimals: 2 },
-      MSFT: { name: "Microsoft", price: 420, decimals: 2 },
-      GOOGL: { name: "Alphabet", price: 175, decimals: 2 },
-      AMZN: { name: "Amazon", price: 205, decimals: 2 },
-      TSLA: { name: "Tesla", price: 350, decimals: 2 }
-    },
-    crypto: {
-      BTC: { name: "Bitcoin", price: 95000, decimals: 2 },
-      ETH: { name: "Ethereum", price: 3200, decimals: 2 },
-      SOL: { name: "Solana", price: 180, decimals: 2 },
-      XRP: { name: "XRP", price: 2.2, decimals: 4 },
-      ADA: { name: "Cardano", price: 0.8, decimals: 4 }
-    },
-    forex: {
-      EURUSD: { name: "EUR / USD", price: 1.08, decimals: 5 },
-      GBPUSD: { name: "GBP / USD", price: 1.27, decimals: 5 },
-      USDJPY: { name: "USD / JPY", price: 150, decimals: 3 },
-      AUDUSD: { name: "AUD / USD", price: 0.65, decimals: 5 }
-    }
-  };
-
-  const intervals = {
-    "1m": 60,
-    "5m": 300,
-    "15m": 900,
-    "30m": 1800,
-    "1h": 3600,
-    "4h": 14400,
-    "1d": 86400,
-    "1w": 604800
-  };
-
-  let currentMarket = "stocks";
-  let currentAsset = "AAPL";
-  let currentInterval = "1h";
-  let chartType = "candle";
-  let chart = null;
-  let series = null;
-  let candles = [];
-
-  // CHART INITIALIZATION
-
-  const chartContainer = $("#chart");
-
-  function initializeChart() {
-    if (!chartContainer ||
-        !window.LightweightCharts) {
-      if (chartContainer) {
-        chartContainer.textContent =
-          "Chart library unavailable. Please refresh the page.";
-      }
-      return;
-    }
-
-    chart = LightweightCharts.createChart(
-      chartContainer,
-      {
-        width: chartContainer.clientWidth,
-        height: chartContainer.clientHeight || 430,
-
-        layout: {
-          background: {
-            color: "#101116"
-          },
-          textColor: "#999999"
-        },
-
-        grid: {
-          vertLines: {
-            color: "#202127"
-          },
-          horzLines: {
-            color: "#202127"
-          }
-        },
-
-        rightPriceScale: {
-          borderColor: "#34353d"
-        },
-
-        timeScale: {
-          borderColor: "#34353d",
-          timeVisible: true
-        },
-
-        crosshair: {
-          mode: LightweightCharts.CrosshairMode.Normal
-        },
-
-        handleScroll: true,
-        handleScale: true
-      }
-    );
-
-    renderChart();
-  }
-
-  // GENERATE CLEARLY LABELLED DEMONSTRATION DATA
-
-  function generateCandles() {
-    const asset = markets[currentMarket][currentAsset];
-    const base = asset.price;
-    const step = intervals[currentInterval];
-
-    const now = Math.floor(Date.now() / 1000);
-    const start =
-      Math.floor(now / step) * step - 119 * step;
-
-    let previous = base;
-    const result = [];
-
-    for (let i = 0; i < 120; i++) {
-      const open = previous;
-
-      const change =
-        (Math.random() - 0.49) * base * 0.012;
-
-      const close = Math.max(
-        base * 0.1,
-        open + change
-      );
-
-      const high =
-        Math.max(open, close) +
-        Math.random() * base * 0.004;
-
-      const low =
-        Math.min(open, close) -
-        Math.random() * base * 0.004;
-
-      result.push({
-        time: start + i * step,
-        open,
-        high,
-        low,
-        close
-      });
-
-      previous = close;
-    }
-
-    return result;
-  }
-
-  // RENDER CHART
-
-  function renderChart() {
-    if (!chart) return;
-
-    if (series) {
-      chart.removeSeries(series);
-      series = null;
-    }
-
-    candles = generateCandles();
-
-    const asset = markets[currentMarket][currentAsset];
-
-    if (chartType === "candle") {
-      series = chart.addCandlestickSeries({
-        upColor: "#28b982",
-        downColor: "#e45b65",
-        borderUpColor: "#28b982",
-        borderDownColor: "#e45b65",
-        wickUpColor: "#28b982",
-        wickDownColor: "#e45b65",
-        priceFormat: {
-          type: "price",
-          precision: asset.decimals,
-          minMove: Math.pow(10, -asset.decimals)
-        }
-      });
-
-      series.setData(candles);
-
-    } else {
-      series = chart.addLineSeries({
-        color: "#d6b56d",
-        lineWidth: 2,
-        priceFormat: {
-          type: "price",
-          precision: asset.decimals,
-          minMove: Math.pow(10, -asset.decimals)
-        }
-      });
-
-      series.setData(
-        candles.map(item => ({
-          time: item.time,
-          value: item.close
-        }))
-      );
-    }
-
-    chart.timeScale().fitContent();
-
-    updatePriceDisplay();
-  }
-
-  function updatePriceDisplay() {
-    const asset = markets[currentMarket][currentAsset];
-
-    const last = candles[candles.length - 1];
-
-    if ($("#assetName")) {
-      $("#assetName").textContent =
-        asset.name + " · " + currentAsset;
-    }
-
-    if ($("#price")) {
-      $("#price").textContent =
-        last.close.toFixed(asset.decimals) +
-        " · DEMONSTRATION";
-    }
-  }
-
-  // MARKET SELECTOR
-
-  function updateAssetOptions() {
-    const selector = $("#asset");
-
-    if (!selector) return;
-
-    selector.innerHTML = "";
-
-    Object.entries(markets[currentMarket]).forEach(
-      ([symbol, data]) => {
-        const option = document.createElement("option");
-
-        option.value = symbol;
-        option.textContent =
-          data.name + " · " + symbol;
-
-        selector.appendChild(option);
-      }
-    );
-
-    currentAsset =
-      Object.keys(markets[currentMarket])[0];
-
-    selector.value = currentAsset;
-
-    renderChart();
-  }
-
-  const marketSelector = $("#marketType");
-
-  if (marketSelector) {
-    marketSelector.addEventListener("change", event => {
-      currentMarket = event.target.value;
-      updateAssetOptions();
-    });
-  }
-
-  const assetSelector = $("#asset");
-
-  if (assetSelector) {
-    assetSelector.addEventListener("change", event => {
-      currentAsset = event.target.value;
-      renderChart();
-    });
-  }
-
-  // CHART TYPES
-
-  $$(".type-btn").forEach(button => {
-    button.addEventListener("click", () => {
-      chartType = button.dataset.type;
-
-      $$(".type-btn").forEach(item =>
-        item.classList.remove("active")
-      );
-
-      button.classList.add("active");
-
-      renderChart();
-    });
-  });
-
-  // TIME INTERVALS
-
-  $$(".intervals button").forEach(button => {
-    button.addEventListener("click", () => {
-      currentInterval = button.dataset.interval;
-
-      $$(".intervals button").forEach(item =>
-        item.classList.remove("active")
-      );
-
-      button.classList.add("active");
-
-      renderChart();
-    });
-  });
-
-  // WATCHLIST SEARCH
-
-  const watchSearch = $("#watchSearch");
-
-  if (watchSearch) {
-    watchSearch.addEventListener("input", () => {
-      const query = watchSearch.value.toLowerCase();
-
-      $$(".watch-row").forEach(row => {
-        row.style.display =
-          row.textContent.toLowerCase().includes(query)
-            ? "grid"
-            : "none";
-      });
-    });
-  }
-
-  // GLOSSARY SEARCH
-
-  const glossarySearch = $("#glossarySearch");
-
-  if (glossarySearch) {
-    glossarySearch.addEventListener("input", () => {
-      const query =
-        glossarySearch.value.toLowerCase();
-
-      $$("#glossaryItems article").forEach(item => {
-        item.style.display =
-          item.textContent.toLowerCase().includes(query)
-            ? ""
-            : "none";
-      });
-    });
-  }
-
-  // LIGHT / DARK THEME
-
-  const themeButton = $("#themeToggle");
-
-  if (themeButton) {
-    themeButton.addEventListener("click", () => {
-      document.body.classList.toggle("light-theme");
-
-      const isLight =
-        document.body.classList.contains("light-theme");
-
-      themeButton.textContent =
-        isLight ? "☀" : "◐";
-    });
-  }
-
-  // SIDEBAR ACTIVE NAVIGATION
-
-  $$(".nav-link").forEach(link => {
-    link.addEventListener("click", () => {
-      $$(".nav-link").forEach(item =>
-        item.classList.remove("active")
-      );
-
-      link.classList.add("active");
-    });
-  });
-
-  // CHART RESIZING
-
-  if (chart && chartContainer) {
-    const resizeObserver = new ResizeObserver(() => {
-      if (!chart) return;
-
-      chart.applyOptions({
-        width: chartContainer.clientWidth,
-        height: chartContainer.clientHeight
-      });
-    });
-
-    resizeObserver.observe(chartContainer);
-  }
-
-  // START PLATFORM
-
-  if (marketSelector) {
-    marketSelector.value = currentMarket;
-  }
-
-  updateAssetOptions();
-  initializeChart();
-
-  console.log(
-    "BLACK AURUM initialized — demonstration environment."
-  );
+const TV_BASE = "https://s3.tradingview.com/external-embedding/";
+
+function loadWidget(containerId, fileName, config) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  const widget = document.createElement("script");
+  widget.type = "text/javascript";
+  widget.src = TV_BASE + fileName;
+  widget.async = true;
+  widget.innerHTML = JSON.stringify(config);
+
+  container.appendChild(widget);
+}
+
+const common = {
+  colorTheme: "dark",
+  isTransparent: true,
+  backgroundColor: "rgba(14,17,22,0)",
+  locale: "pt",
+  width: "100%"
+};
+
+// 1. Ticker global
+loadWidget("tickerTape", "embed-widget-ticker-tape.js", {
+  ...common,
+  displayMode: "adaptive",
+  showSymbolLogo: true,
+  symbols: [
+    { proName: "NASDAQ:AAPL", title: "Apple" },
+    { proName: "NASDAQ:MSFT", title: "Microsoft" },
+    { proName: "NASDAQ:NVDA", title: "NVIDIA" },
+    { proName: "NASDAQ:AMZN", title: "Amazon" },
+    { proName: "NASDAQ:GOOGL", title: "Alphabet" },
+    { proName: "NASDAQ:META", title: "Meta" },
+    { proName: "NASDAQ:TSLA", title: "Tesla" },
+    { proName: "NYSE:JPM", title: "JPMorgan" },
+    { proName: "NYSE:V", title: "Visa" },
+    { proName: "NASDAQ:NFLX", title: "Netflix" },
+    { proName: "BINANCE:BTCUSDT", title: "Bitcoin" },
+    { proName: "BINANCE:ETHUSDT", title: "Ethereum" },
+    { proName: "FX:EURUSD", title: "EUR/USD" },
+    { proName: "OANDA:XAUUSD", title: "Gold" }
+  ]
 });
+
+// 2. Visão geral dos mercados
+loadWidget("marketOverview", "embed-widget-market-overview.js", {
+  ...common,
+  height: 390,
+  showChart: true,
+  showFloatingTooltip: true,
+  tabs: [
+    {
+      title: "Índices",
+      symbols: [
+        { s: "FOREXCOM:SPXUSD", d: "S&P 500" },
+        { s: "NASDAQ:NDX", d: "Nasdaq 100" },
+        { s: "INDEX:DJI", d: "Dow Jones" },
+        { s: "INDEX:DEU40", d: "DAX 40" },
+        { s: "INDEX:UKX", d: "FTSE 100" },
+        { s: "INDEX:CAC40", d: "CAC 40" },
+        { s: "INDEX:NKY", d: "Nikkei 225" }
+      ]
+    },
+    {
+      title: "Forex",
+      symbols: [
+        { s: "FX:EURUSD", d: "EUR / USD" },
+        { s: "FX:GBPUSD", d: "GBP / USD" },
+        { s: "FX:USDJPY", d: "USD / JPY" },
+        { s: "FX:USDCHF", d: "USD / CHF" },
+        { s: "FX:AUDUSD", d: "AUD / USD" }
+      ]
+    },
+    {
+      title: "Cripto",
+      symbols: [
+        { s: "BINANCE:BTCUSDT", d: "Bitcoin" },
+        { s: "BINANCE:ETHUSDT", d: "Ethereum" },
+        { s: "BINANCE:BNBUSDT", d: "BNB" },
+        { s: "BINANCE:SOLUSDT", d: "Solana" },
+        { s: "BINANCE:XRPUSDT", d: "XRP" }
+      ]
+    },
+    {
+      title: "Matérias-primas",
+      symbols: [
+        { s: "OANDA:XAUUSD", d: "Ouro" },
+        { s: "OANDA:XAGUSD", d: "Prata" },
+        { s: "TVC:USOIL", d: "Petróleo WTI" },
+        { s: "TVC:UKOIL", d: "Petróleo Brent" },
+        { s: "CAPITALCOM:NATURALGAS", d: "Gás natural" }
+      ]
+    }
+  ],
+  support_host: "https://www.tradingview.com"
+});
+
+// 3. Gráfico principal interativo
+loadWidget("advancedChart", "embed-widget-advanced-chart.js", {
+  ...common,
+  height: 510,
+  autosize: true,
+  symbol: "NASDAQ:AAPL",
+  interval: "D",
+  timezone: "Europe/Lisbon",
+  style: "1",
+  withdateranges: true,
+  hide_side_toolbar: false,
+  allow_symbol_change: true,
+  save_image: false,
+  calendar: false,
+  details: true,
+  hotlist: true,
+  studies: ["STD;Volume"],
+  support_host: "https://www.tradingview.com"
+});
+
+// 4. Watchlist de empresas e ativos
+loadWidget("marketQuotes", "embed-widget-market-quotes.js", {
+  ...common,
+  height: 540,
+  showSymbolLogo: true,
+  showFloatingTooltip: true,
+  symbolsGroups: [
+    {
+      name: "Tecnologia",
+      symbols: [
+        { name: "NASDAQ:AAPL", displayName: "Apple" },
+        { name: "NASDAQ:MSFT", displayName: "Microsoft" },
+        { name: "NASDAQ:NVDA", displayName: "NVIDIA" },
+        { name: "NASDAQ:GOOGL", displayName: "Alphabet" },
+        { name: "NASDAQ:AMZN", displayName: "Amazon" },
+        { name: "NASDAQ:META", displayName: "Meta" },
+        { name: "NASDAQ:AMD", displayName: "AMD" },
+        { name: "NASDAQ:AVGO", displayName: "Broadcom" },
+        { name: "NASDAQ:ORCL", displayName: "Oracle" },
+        { name: "NASDAQ:NFLX", displayName: "Netflix" }
+      ]
+    },
+    {
+      name: "Finanças e consumo",
+      symbols: [
+        { name: "NYSE:JPM", displayName: "JPMorgan" },
+        { name: "NYSE:V", displayName: "Visa" },
+        { name: "NYSE:MA", displayName: "Mastercard" },
+        { name: "NYSE:KO", displayName: "Coca-Cola" },
+        { name: "NYSE:MCD", displayName: "McDonald's" },
+        { name: "NYSE:WMT", displayName: "Walmart" },
+        { name: "NYSE:BRK.B", displayName: "Berkshire Hathaway" }
+      ]
+    },
+    {
+      name: "Criptomoedas",
+      symbols: [
+        { name: "BINANCE:BTCUSDT", displayName: "Bitcoin" },
+        { name: "BINANCE:ETHUSDT", displayName: "Ethereum" },
+        { name: "BINANCE:SOLUSDT", displayName: "Solana" },
+        { name: "BINANCE:XRPUSDT", displayName: "XRP" },
+        { name: "BINANCE:BNBUSDT", displayName: "BNB" }
+      ]
+    }
+  ]
+});
+
+// 5. Mapa de ações
+loadWidget("stockHeatmap", "embed-widget-stock-heatmap.js", {
+  ...common,
+  exchanges: [],
+  dataSource: "SPX500",
+  grouping: "sector",
+  blockSize: "market_cap_basic",
+  blockColor: "change",
+  locale: "pt",
+  symbolUrl: "",
+  hasTopBar: true,
+  isZoomEnabled: true,
+  hasSymbolTooltip: true,
+  width: "100%",
+  height: 510
+});
+
+// 6. Calendário económico
+loadWidget("economicCalendar", "embed-widget-events.js", {
+  colorTheme: "dark",
+  isTransparent: true,
+  width: "100%",
+  height: 480,
+  locale: "pt",
+  importanceFilter: "-1,0,1",
+  countryFilter: "us,eu,gb,de,fr,cn,jp,ca,au,ch",
+  timeZone: "Europe/Lisbon"
+});
+
+// 7. Notícias de mercado
+loadWidget("marketNews", "embed-widget-timeline.js", {
+  colorTheme: "dark",
+  isTransparent: true,
+  displayMode: "regular",
+  width: "100%",
+  height: 470,
+  feedMode: "market",
+  market: "stock",
+  isTransparent: true,
+  locale: "pt"
+});
+
+// Relógio e data
+function updateClock() {
+  const now = new Date();
+  const clock = document.getElementById("clock");
+  const date = document.getElementById("dateText");
+
+  if (clock) {
+    clock.textContent = now.toLocaleTimeString("pt-PT", {
+      timeZone: "Europe/Lisbon",
+      hour12: false
+    });
+  }
+
+  if (date) {
+    date.textContent = now.toLocaleDateString("pt-PT", {
+      timeZone: "Europe/Lisbon",
+      day: "2-digit",
+      month: "long",
+      year: "numeric"
+    });
+  }
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+// Menu mobile
+const menuButton = document.getElementById("menuButton");
+const sidebar = document.getElementById("sidebar");
+
+if (menuButton && sidebar) {
+  menuButton.addEventListener("click", () => {
+    sidebar.classList.toggle("open");
+  });
+
+  sidebar.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => sidebar.classList.remove("open"));
+  });
+}
+
+// Navegação ativa
+const navLinks = document.querySelectorAll(".nav-link");
+
+navLinks.forEach(link => {
+  link.addEventListener("click", () => {
+    navLinks.forEach(item => item.classList.remove("active"));
+    link.classList.add("active");
+  });
+});
+
+// Alternar tema
+const themeButton = document.getElementById("themeButton");
+
+if (themeButton) {
+  themeButton.addEventListener("click", () => {
+    document.body.classList.toggle("light-mode");
+  });
+}
+
+// Pesquisa no glossário
+const glossarySearch = document.getElementById("glossarySearch");
+const glossaryItems = document.querySelectorAll(".glossary-item");
+
+if (glossarySearch) {
+  glossarySearch.addEventListener("input", () => {
+    const term = glossarySearch.value.trim().toLocaleLowerCase("pt");
+
+    glossaryItems.forEach(item => {
+      const content = item.textContent.toLocaleLowerCase("pt");
+      item.style.display = content.includes(term) ? "" : "none";
+    });
+  });
+}
