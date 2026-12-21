@@ -447,11 +447,11 @@ function loadAdvancedChart(symbol){
  currentSymbol=symbol;
  widget("advancedChart","embed-widget-advanced-chart.js",{
   ...common,autosize:true,height:510,symbol,
-  interval:"D",timezone:"Europe/Lisbon",style:"1",
-  withdateranges:true,hide_side_toolbar:false,
-  allow_symbol_change:true,save_image:false,
-  details:true,hotlist:true,
-  studies:["STD;Volume"],
+    interval:"D",timezone:"Europe/Lisbon",style:"1",
+  withdateranges:true,hide_side_toolbar:true,hide_top_toolbar:true,
+  allow_symbol_change:false,save_image:false,
+  details:false,hotlist:false,
+  studies:[],
   support_host:"https://www.tradingview.com"
  });
 }
